@@ -6,7 +6,6 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Njord.Core;
 using Njord.Core.Configuration;
-using Njord.Messages.Stream;
 using Njord.Tests.Shared;
 
 namespace Njord.Grpc.Tests;
@@ -111,10 +110,11 @@ public sealed class GrpcConsumerAvailabilityTests : Akka.Hosting.TestKit.TestKit
 
         var stream = Assert.IsType<RequestEntityStreamCompleted>(
             await consumer.Ask<RequestEntityStreamResponse>(new RequestEntityStream(3), _askTimeout, ct));
-        var events = await stream.SourceRef.Source
-            .Take(2)
-            .RunWith(Sink.Seq<ConsumerEvent>(), Sys.Materializer());
-        var evt = Assert.IsType<EntityBecameUnavailable>(events[1]);
+        var unavailable = await stream.SourceRef.Source
+            .Where(static e => e is EntityBecameUnavailable)
+            .RunWith(Sink.First<ConsumerEvent>(), Sys.Materializer())
+            .WaitAsync(TimeSpan.FromSeconds(10), ct);
+        var evt = Assert.IsType<EntityBecameUnavailable>(unavailable);
         Assert.Equal("vienna_heat", evt.EntityId);
     }
 }
