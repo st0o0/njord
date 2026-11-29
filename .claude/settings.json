@@ -1,4 +1,7 @@
 {
+  "enabledMcpjsonServers": [
+    "akr"
+  ],
   "hooks": {
     "PostToolUse": [
       {
