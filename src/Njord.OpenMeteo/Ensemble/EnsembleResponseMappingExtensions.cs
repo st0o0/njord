@@ -3,6 +3,7 @@ using System.Text.Json;
 using Njord.Core;
 using Njord.Core.Forecast;
 using Njord.OpenMeteo.Forecast;
+using Njord.OpenMeteo.Http;
 
 namespace Njord.OpenMeteo.Ensemble;
 
@@ -28,7 +29,7 @@ internal static class EnsembleResponseMappingExtensions
             return null;
         }
 
-        var times = JsonSerializer.Deserialize<long[]>(timeElement.GetRawText()) ?? [];
+        var times = JsonSerializer.Deserialize(timeElement.GetRawText(), OpenMeteoJsonContext.Default.Int64Array) ?? [];
         if (times.Length == 0)
         {
             return null;
@@ -69,7 +70,7 @@ internal static class EnsembleResponseMappingExtensions
                 continue;
             }
 
-            var values = JsonSerializer.Deserialize<double?[]>(value.GetRawText());
+            var values = JsonSerializer.Deserialize(value.GetRawText(), OpenMeteoJsonContext.Default.NullableDoubleArray);
             switch (variable)
             {
                 case EnsembleApiVariable.TemperatureSpread:

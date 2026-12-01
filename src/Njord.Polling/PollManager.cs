@@ -52,7 +52,7 @@ public sealed class PollManager : ReceiveActor, IWithTimers
         }
     }
 
-    private static Dictionary<int, TimeSpan> BuildDomainIntervals(PollingOptions polling, DomainRequirements requirements)
+    private static IReadOnlyDictionary<int, TimeSpan> BuildDomainIntervals(PollingOptions polling, DomainRequirements requirements)
     {
         var intervals = new Dictionary<int, TimeSpan>();
         foreach (var domain in requirements.RequiredDomains())
@@ -118,6 +118,6 @@ public sealed class PollManager : ReceiveActor, IWithTimers
         }
 
         _log.Debug("TriggerImmediatePoll: triggered {Count} polls", targets.Count);
-        Sender.Tell(new TriggerImmediatePollCompleted(targets.Count, [.. targets.Select(t => t.ToString())]));
+        Sender.Tell(new TriggerImmediatePollCompleted(targets.Count, [.. targets.Select(t => t.Location.Name)]));
     }
 }

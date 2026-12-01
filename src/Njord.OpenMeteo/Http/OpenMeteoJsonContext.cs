@@ -13,4 +13,6 @@ namespace Njord.OpenMeteo.Http;
 [JsonSerializable(typeof(FloodResponse))]
 [JsonSerializable(typeof(MarineResponse))]
 [JsonSerializable(typeof(SeasonalResponse))]
+[JsonSerializable(typeof(long[]))]
+[JsonSerializable(typeof(double?[]))]
 internal sealed partial class OpenMeteoJsonContext : JsonSerializerContext;

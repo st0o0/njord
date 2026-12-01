@@ -25,7 +25,7 @@ internal sealed class BudgetActorRegistration : IActorRegistration
     public void Configure(AkkaConfigurationBuilder builder, IServiceProvider provider)
     {
         builder.WithSingleton<IBudgetTracker>("budget-tracker-supervisor",
-            (_, _, resolver) => resolver.Props<BudgetTracker>().BackoffOnFailure("gateway",
+            (_, _, resolver) => resolver.Props<BudgetTracker>().BackoffOnFailure("budget-tracker",
                 SupervisorDefaults.MinBackoff, SupervisorDefaults.MaxBackoff, SupervisorDefaults.RandomFactor,
                 config => config.WithMaxNrOfRetries(-1)));
     }

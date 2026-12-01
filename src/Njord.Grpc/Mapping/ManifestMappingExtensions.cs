@@ -18,7 +18,7 @@ internal static class ManifestMappingExtensions
             DeviceClass = meta?.DeviceClass ?? "",
             Unit = meta?.Unit ?? "",
             Icon = meta?.Icon ?? "",
-            Category = r.Descriptor.Category.ToString().ToLowerInvariant(),
+            Category = r.Descriptor.Category.ToWireName(),
             OutputKind = MapOutputKind(r.Descriptor.Output),
         };
     }

@@ -96,7 +96,11 @@ public sealed class OpenMeteoGateway : ReceiveActor
             failure: ex => new RequestForecastSinkFailed(_attachId, ex));
     }
 
-    protected override void PostStop() => _stopped.Cancel();
+    protected override void PostStop()
+    {
+        _stopped.Cancel();
+        _stopped.Dispose();
+    }
 
     private void OnFetchDomain(FetchDomain msg)
     {

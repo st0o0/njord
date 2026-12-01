@@ -11,7 +11,7 @@ internal static class PollWorkerMessageMappingExtensions
         var weather = state.GetDomain(DomainKind.Forecast);
         var domainStates = state.Domains.Values
             .Select(d => new DomainPollStateEntry(
-                d.Domain.ToString(),
+                d.Domain.ToWireName(),
                 d.Phase,
                 (long)d.EffectiveInterval.TotalSeconds,
                 d.NextPollAt))

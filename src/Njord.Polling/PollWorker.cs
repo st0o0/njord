@@ -94,7 +94,7 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
         }
 
         var evt = new PollingStarted(cmd.Target.Location.Name,
-            [.. _enabledDomains.Select(d => (int)d)], cmd.DomainIntervals, _timeProvider.GetUtcNow(),
+            [.. _enabledDomains.Select(d => (int)d)], new Dictionary<int, TimeSpan>(cmd.DomainIntervals), _timeProvider.GetUtcNow(),
             location.Latitude, location.Longitude);
         var seqNrBefore = LastSequenceNr;
         Persist(evt, e =>
