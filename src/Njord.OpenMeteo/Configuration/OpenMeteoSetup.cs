@@ -37,6 +37,7 @@ public sealed class OpenMeteoSetup : ISetup<IServiceCollection>
 
         services.AddSingleton<IBudgetProvider, OptionsBudgetProvider>();
         services.TryAddSingleton(FetchTimeouts.Default);
+        services.AddTransient<HttpMetricsHandler>();
 
         AddDomainClient<ForecastClient>(services, OpenMeteoEndpoints.ForecastHost);
         AddDomainClient<EnsembleClient>(services, OpenMeteoEndpoints.EnsembleHost);
@@ -75,7 +76,7 @@ public sealed class OpenMeteoSetup : ISetup<IServiceCollection>
                 }
             });
 
-        builder.AddHttpMessageHandler(() => new HttpMetricsHandler());
+        builder.AddHttpMessageHandler<HttpMetricsHandler>();
         builder.AddStandardResilienceHandler();
         services.AddTransient<IDomainClient>(provider => provider.GetRequiredService<TClient>());
     }

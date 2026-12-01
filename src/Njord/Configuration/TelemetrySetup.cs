@@ -16,7 +16,7 @@ public sealed class TelemetrySetup : ISetup<IServiceCollection>
 
         services.AddOpenTelemetry()
             .ConfigureResource(resource => resource
-                .AddService("Njord", serviceVersion: version))
+                .AddService("Njord", serviceVersion: version, serviceInstanceId: Environment.MachineName))
             .WithMetrics(metrics => metrics
                 .AddAspNetCoreInstrumentation()
                 .AddProcessInstrumentation()

@@ -66,15 +66,26 @@ public static class ForecastQueries
         var firstSpan = first.Resolution.ToTimeSpan();
         var secondSpan = second.Resolution.ToTimeSpan();
         var result = new List<(T1, T2)>();
+        var secondPoints = second.Points;
+        var j = 0;
+
         foreach (var a in first.Points)
         {
             var aEnd = a.ValidFrom + firstSpan;
-            foreach (var b in second.Points)
+            while (j < secondPoints.Length && secondPoints[j].ValidFrom + secondSpan <= a.ValidFrom)
             {
-                if (a.ValidFrom < b.ValidFrom + secondSpan && b.ValidFrom < aEnd)
+                j++;
+            }
+
+            for (var k = j; k < secondPoints.Length; k++)
+            {
+                var b = secondPoints[k];
+                if (b.ValidFrom >= aEnd)
                 {
-                    result.Add((a, b));
+                    break;
                 }
+
+                result.Add((a, b));
             }
         }
 

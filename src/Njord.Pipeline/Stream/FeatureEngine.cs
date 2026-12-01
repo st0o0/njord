@@ -8,6 +8,9 @@ namespace Njord.Pipeline.Stream;
 
 internal sealed class FeatureEngine
 {
+    private static readonly KeyValuePair<string, object?> _missingDataTag = new("reason", "missing_data");
+    private static readonly Dictionary<Type, string> _handlerNames = [];
+
     private readonly IReadOnlyList<IFeatureRule> _enabled;
     private readonly IFeatureRule? _weatherRule;
     private readonly int _ringDepth;
@@ -88,9 +91,16 @@ internal sealed class FeatureEngine
 
             if (!passive && !current.HasFields(requirements))
             {
+                var type = feature.GetType();
+                if (!_handlerNames.TryGetValue(type, out var handlerName))
+                {
+                    handlerName = type.Name;
+                    _handlerNames[type] = handlerName;
+                }
+
                 Telemetry.HandlerSkipped.Add(1,
-                    new KeyValuePair<string, object?>("handler", feature.GetType().Name),
-                    new KeyValuePair<string, object?>("reason", "missing_data"));
+                    new KeyValuePair<string, object?>("handler", handlerName),
+                    _missingDataTag);
                 continue;
             }
 
