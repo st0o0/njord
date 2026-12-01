@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Njord.Features.Conditions.VentilationWindow;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -39,52 +40,52 @@ public sealed class VentilationWindowTests
     {
         var air = CleanAir(shape: (_, point) => point with { Pm25 = 40.0 });
 
-        Assert.Null(Run(Feature(), Now, Combined(Day(), air)));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(Day(), air)));
     }
 
     [Fact]
-    public void Nothing_is_reported_without_air_quality_data() => Assert.Null(Run(Feature(), Now, ForecastOnly(Day())));
+    public void Nothing_is_reported_without_air_quality_data() => FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(Day())));
 
     [Fact]
     public void High_pollen_blocks_the_window()
     {
         var air = CleanAir(shape: (_, point) => point with { BirchPollen = 25.0 });
-        Assert.Null(Run(Feature(), Now, Combined(Day(), air)));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(Day(), air)));
     }
 
     [Fact]
     public void Cold_temperature_blocks_the_window()
     {
         var weather = Uniform(p => p with { Temperature = 10.0 });
-        Assert.Null(Run(Feature(), Now, Combined(weather, CleanAir())));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(weather, CleanAir())));
     }
 
     [Fact]
     public void Hot_temperature_blocks_the_window()
     {
         var weather = Uniform(p => p with { Temperature = 30.0 });
-        Assert.Null(Run(Feature(), Now, Combined(weather, CleanAir())));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(weather, CleanAir())));
     }
 
     [Fact]
     public void Rain_blocks_the_window()
     {
         var weather = Uniform(p => p with { Precipitation = 0.5 });
-        Assert.Null(Run(Feature(), Now, Combined(weather, CleanAir())));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(weather, CleanAir())));
     }
 
     [Fact]
     public void Mugwort_pollen_is_also_considered()
     {
         var air = CleanAir(shape: (_, point) => point with { Mugwort = 25.0 });
-        Assert.Null(Run(Feature(), Now, Combined(Day(), air)));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(Day(), air)));
     }
 
     [Fact]
     public void Wider_temperature_range_opens_the_window()
     {
         var weather = Uniform(p => p with { Temperature = 30.0 });
-        Assert.Null(Run(Feature(), Now, Combined(weather, CleanAir())));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(weather, CleanAir())));
 
         var custom = Feature(new VentilationWindowConfig { Enabled = true, MaxTemperatureCelsius = 35.0 });
         Assert.IsType<VentilationWindowResult>(Run(custom, Now, Combined(weather, CleanAir())));

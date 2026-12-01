@@ -1,4 +1,5 @@
 using Njord.Features.Conditions.SurfConditions;
+using Njord.Tests.Shared;
 
 namespace Njord.Features.Tests.Conditions.SurfConditions;
 
@@ -7,7 +8,7 @@ public sealed class SurfConditionsConfigValidatorTests
     private readonly SurfConditionsConfigValidator _validator = new();
 
     [Fact]
-    public void The_defaults_are_valid() => Assert.True(_validator.Validate(null, new SurfConditionsConfig()).Succeeded);
+    public void The_defaults_are_valid() => ValidationAssert.Succeeded(_validator.Validate(null, new SurfConditionsConfig()));
 
     [Fact]
     public void Window_hours_below_one_is_rejected()

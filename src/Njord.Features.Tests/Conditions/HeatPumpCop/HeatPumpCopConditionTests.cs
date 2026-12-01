@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Core.Forecast;
 using Njord.Features.Conditions.HeatPumpCop;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -86,7 +87,7 @@ public sealed class HeatPumpCopConditionTests
     {
         var forecast = ForecastOnly(Uniform(point => point with { Temperature = null }));
 
-        Assert.Null(Run(Feature(), Now, forecast));
+        FeatureAssert.NoResult(Run(Feature(), Now, forecast));
     }
 
     [Fact]

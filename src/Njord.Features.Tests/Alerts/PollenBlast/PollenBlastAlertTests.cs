@@ -5,6 +5,7 @@ using Njord.Core.Forecast;
 using Njord.Features.Alerts.PollenBlast;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results.Alerts;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -147,7 +148,7 @@ public sealed class PollenBlastAlertTests
             Day((_, p) => p with { Temperature = 20.0, WindSpeed = 2.0, Precipitation = 0.0 }),
             CleanAir(24, (_, p) => p with { BirchPollen = 45.0, GrassPollen = 45.0 }));
 
-        Assert.Null(Run(Rule(), Now, rainy, transition, current));
+        FeatureAssert.NoResult(Run(Rule(), Now, rainy, transition, current));
     }
 
     [Fact]
@@ -163,7 +164,7 @@ public sealed class PollenBlastAlertTests
             Day((_, p) => p with { Temperature = 14.0, WindSpeed = 2.0, Precipitation = 0.0 }),
             CleanAir(24, (_, p) => p with { BirchPollen = 80.0, GrassPollen = 80.0 }));
 
-        Assert.Null(Run(Rule(), Now, rainy, transition, current));
+        FeatureAssert.NoResult(Run(Rule(), Now, rainy, transition, current));
     }
 
     [Fact]
@@ -179,7 +180,7 @@ public sealed class PollenBlastAlertTests
             Day((_, p) => p with { Temperature = 20.0, WindSpeed = 1.0, Precipitation = 0.0 }),
             CleanAir(24, (_, p) => p with { BirchPollen = 80.0, GrassPollen = 80.0 }));
 
-        Assert.Null(Run(Rule(), Now, rainy, transition, current));
+        FeatureAssert.NoResult(Run(Rule(), Now, rainy, transition, current));
     }
 
     [Fact]

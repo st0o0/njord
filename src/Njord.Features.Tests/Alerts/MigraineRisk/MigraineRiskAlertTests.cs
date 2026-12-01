@@ -6,6 +6,7 @@ using Njord.Core.Forecast;
 using Njord.Features.Alerts.MigraineRisk;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results.Alerts;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -33,7 +34,7 @@ public sealed class MigraineRiskAlertTests
         Run(Feature(), Now, forecast) as MigraineRiskAlertResult;
 
     [Fact]
-    public void Steady_conditions_raise_nothing() => Assert.Null(Run(Feature(), Now, History()));
+    public void Steady_conditions_raise_nothing() => FeatureAssert.NoResult(Run(Feature(), Now, History()));
 
     [Theory]
     [InlineData(4.9, AlertSeverity.None)]

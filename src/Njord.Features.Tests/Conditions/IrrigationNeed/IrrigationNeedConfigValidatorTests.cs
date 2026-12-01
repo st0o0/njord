@@ -1,4 +1,5 @@
 using Njord.Features.Conditions.IrrigationNeed;
+using Njord.Tests.Shared;
 
 namespace Njord.Features.Tests.Conditions.IrrigationNeed;
 
@@ -7,7 +8,7 @@ public sealed class IrrigationNeedConfigValidatorTests
     private readonly IrrigationNeedConfigValidator _validator = new();
 
     [Fact]
-    public void The_defaults_are_valid() => Assert.True(_validator.Validate(null, new IrrigationNeedConfig()).Succeeded);
+    public void The_defaults_are_valid() => ValidationAssert.Succeeded(_validator.Validate(null, new IrrigationNeedConfig()));
 
     [Fact]
     public void Inverted_thresholds_are_rejected()

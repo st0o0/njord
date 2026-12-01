@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Core.Domain;
 using Njord.Features.Conditions.GranularAqi;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -41,6 +42,6 @@ public sealed class GranularAqiTests
     {
         var forecast = new LocationForecast(Lucerne);
 
-        Assert.Null(Run(Rule(), Now, forecast));
+        FeatureAssert.NoResult(Run(Rule(), Now, forecast));
     }
 }

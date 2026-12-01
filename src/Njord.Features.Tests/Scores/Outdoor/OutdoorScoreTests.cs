@@ -3,6 +3,7 @@ using Njord.Core.AirQuality;
 using Njord.Core.Forecast;
 using Njord.Features.Scores.Outdoor;
 using Njord.Messages.Results.Scores;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -42,7 +43,7 @@ public sealed class OutdoorScoreTests
     }
 
     [Fact]
-    public void Missing_air_quality_data_yields_nothing() => Assert.Null(Run(Feature(), Now, ForecastOnly(Day())));
+    public void Missing_air_quality_data_yields_nothing() => FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(Day())));
 
     [Fact]
     public void Night_hours_and_extreme_weather_score_zero()

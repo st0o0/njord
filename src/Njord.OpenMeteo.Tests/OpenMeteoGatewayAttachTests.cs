@@ -61,7 +61,7 @@ public sealed class OpenMeteoGatewayAttachTests : Akka.Hosting.TestKit.TestKit
         }, TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(200), cancellationToken: ct);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_request_before_the_pipeline_input_is_attached_is_rejected_as_pipeline_unavailable()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -75,7 +75,7 @@ public sealed class OpenMeteoGatewayAttachTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(FetchRejectionReason.PipelineUnavailable, rejected.Reason);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task The_gateway_attaches_to_the_pipeline_only_once()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -90,7 +90,7 @@ public sealed class OpenMeteoGatewayAttachTests : Akka.Hosting.TestKit.TestKit
         await attached.ExpectNoMsgAsync(TimeSpan.FromMilliseconds(300), ct);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task The_gateway_restarts_and_attaches_again_after_the_pipeline_terminated()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -109,7 +109,7 @@ public sealed class OpenMeteoGatewayAttachTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal("lucerne", received.Location.Name);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_high_weight_request_succeeds_when_burst_is_raised_to_call_weight()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -126,7 +126,7 @@ public sealed class OpenMeteoGatewayAttachTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(DomainKind.Forecast, completed.Domain);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Budget_gate_delays_consecutive_heavy_requests_without_rejection()
     {
         var ct = TestContext.Current.CancellationToken;

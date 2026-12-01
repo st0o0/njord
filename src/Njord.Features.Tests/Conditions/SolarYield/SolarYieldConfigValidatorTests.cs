@@ -13,7 +13,7 @@ public sealed class SolarYieldConfigValidatorTests
         var config = new SolarYieldConfig();
 
         Assert.Multiple(
-            () => Assert.True(_validator.Validate(null, config).Succeeded),
+            () => ValidationAssert.Succeeded(_validator.Validate(null, config)),
             () => Assert.Equal(5.0, config.PeakKw),
             () => Assert.Equal(0.8, config.SystemEfficiency),
             () => Assert.Equal(0.0, config.BatteryCapacityKwh));
@@ -38,7 +38,7 @@ public sealed class SolarYieldConfigValidatorTests
     }
 
     [Fact]
-    public void An_efficiency_of_exactly_one_is_accepted() => Assert.True(_validator.Validate(null, new SolarYieldConfig { SystemEfficiency = 1.0 }).Succeeded);
+    public void An_efficiency_of_exactly_one_is_accepted() => ValidationAssert.Succeeded(_validator.Validate(null, new SolarYieldConfig { SystemEfficiency = 1.0 }));
 
     [Fact]
     public void A_negative_battery_capacity_is_rejected()

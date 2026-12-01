@@ -1,4 +1,5 @@
 using Njord.Features.Scores.Outdoor;
+using Njord.Tests.Shared;
 
 namespace Njord.Features.Tests.Scores.Outdoor;
 
@@ -7,7 +8,7 @@ public sealed class OutdoorConfigValidatorTests
     private readonly OutdoorConfigValidator _validator = new();
 
     [Fact]
-    public void The_defaults_are_valid() => Assert.True(_validator.Validate(null, new OutdoorConfig()).Succeeded);
+    public void The_defaults_are_valid() => ValidationAssert.Succeeded(_validator.Validate(null, new OutdoorConfig()));
 
     [Fact]
     public void Weights_not_summing_to_one_are_rejected()

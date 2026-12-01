@@ -26,7 +26,7 @@ public sealed class SeasonalTests
 
     private const SeasonalParams All = SeasonalParams.TemperatureAnomaly | SeasonalParams.PrecipitationAnomaly | SeasonalParams.PrecipitationMean;
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_client_requests_the_monthly_variables()
     {
         string? requested = null;
@@ -40,7 +40,7 @@ public sealed class SeasonalTests
             requested);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_client_returns_empty_for_a_bad_request()
     {
         var http = StubOpenMeteoHandler.ClientFor("seasonal-api", HttpStatusCode.BadRequest, OpenMeteoFixtures.NoDataReason);
@@ -50,7 +50,7 @@ public sealed class SeasonalTests
         Assert.IsType<FetchEmpty>(result);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_client_maps_to_monthly_points_limited_to_the_current_month_plus_the_forecast_months()
     {
         var http = StubOpenMeteoHandler.ClientFor("seasonal-api", HttpStatusCode.OK, Body);
@@ -76,7 +76,7 @@ public sealed class SeasonalTests
         Assert.Null(response.ToDomainForecast(_modelRun, 3));
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_client_sends_the_configured_model()
     {
         string? requested = null;
@@ -110,7 +110,7 @@ public sealed class SeasonalTests
                 | SeasonalWeeklyParams.TemperatureAnomalyLtM2 | SeasonalWeeklyParams.PrecipitationAnomalyGt20).ToApiNames());
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_client_requests_the_weekly_variables_in_a_separate_request()
     {
         string? requested = null;
@@ -125,7 +125,7 @@ public sealed class SeasonalTests
             requested);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_client_maps_the_weekly_response_to_weekly_points()
     {
         var http = StubOpenMeteoHandler.ClientFor("seasonal-api", HttpStatusCode.OK, WeeklyBody);
@@ -145,7 +145,7 @@ public sealed class SeasonalTests
                 forecast.Points[0]));
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_client_fetches_only_the_weekly_data_when_no_monthly_variable_is_required()
     {
         string? requested = null;

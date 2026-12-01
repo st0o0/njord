@@ -70,7 +70,7 @@ public sealed class GrpcConsumerAvailabilityTests : Akka.Hosting.TestKit.TestKit
             () => Assert.True(next.EntityStates["vienna_heat"].IsAvailable));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task The_consumer_publishes_unavailable_when_an_entity_goes_stale()
     {
         var ct = TestContext.Current.CancellationToken;

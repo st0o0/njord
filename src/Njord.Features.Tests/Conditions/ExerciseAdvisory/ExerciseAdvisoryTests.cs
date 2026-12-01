@@ -3,6 +3,7 @@ using Njord.Core.AirQuality;
 using Njord.Core.Forecast;
 using Njord.Features.Conditions.ExerciseAdvisory;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -49,7 +50,7 @@ public sealed class ExerciseAdvisoryTests
     }
 
     [Fact]
-    public void Nothing_is_reported_without_air_quality_data() => Assert.Null(Run(Feature(), Now, ForecastOnly(Day())));
+    public void Nothing_is_reported_without_air_quality_data() => FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(Day())));
 
     [Fact]
     public void High_temperature_causes_caution_with_temperature_reason()

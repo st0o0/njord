@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Features.Conditions.InversionDetection;
 using Njord.Messages.Results.Conditions;
 using Njord.Messages.Stream;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -99,6 +100,6 @@ public sealed class InversionDetectionConditionTests
     {
         var forecast = ForecastOnly(Uniform(point => point with { Temperature80M = null }));
 
-        Assert.Null(Run(Feature(), Now, forecast));
+        FeatureAssert.NoResult(Run(Feature(), Now, forecast));
     }
 }

@@ -12,7 +12,7 @@ public sealed class EnsembleOptionsValidatorTests
     {
         var result = _validator.Validate(null, new EnsembleOptions { Models = [EnsembleOptions.DefaultModels[0]] });
 
-        Assert.True(result.Succeeded);
+        ValidationAssert.Succeeded(result);
     }
 
     [Fact]
@@ -20,7 +20,7 @@ public sealed class EnsembleOptionsValidatorTests
     {
         var result = _validator.Validate(null, new EnsembleOptions { Models = ["some_future_model"] });
 
-        Assert.True(result.Succeeded);
+        ValidationAssert.Succeeded(result);
     }
 
     [Theory]

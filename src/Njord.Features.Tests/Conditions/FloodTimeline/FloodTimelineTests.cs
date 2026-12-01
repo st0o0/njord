@@ -3,6 +3,7 @@ using Njord.Core.Domain;
 using Njord.Core.Flood;
 using Njord.Features.Conditions.FloodTimeline;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -42,7 +43,7 @@ public sealed class FloodTimelineTests
     }
 
     [Fact]
-    public void Nothing_is_reported_without_flood_data() => Assert.Null(Run(Feature(), Now, ForecastOnly(Day())));
+    public void Nothing_is_reported_without_flood_data() => FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(Day())));
 
     [Fact]
     public void The_feature_requires_discharge_and_the_warning_level()

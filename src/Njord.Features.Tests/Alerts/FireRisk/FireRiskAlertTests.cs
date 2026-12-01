@@ -98,7 +98,7 @@ public sealed class FireRiskAlertTests
             SoilMoisture0To1Cm = 0.05,
             Precipitation = 0.0,
         });
-        Assert.Null(Run(weather));
+        FeatureAssert.NoResult(Run(weather));
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class FireRiskAlertTests
             SoilMoisture0To1Cm = 0.05,
             Precipitation = 0.0,
         });
-        Assert.Null(Run(weather));
+        FeatureAssert.NoResult(Run(weather));
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public sealed class FireRiskAlertTests
             SoilMoisture0To1Cm = 0.05,
             Precipitation = 0.0,
         });
-        Assert.Null(Run(weather));
+        FeatureAssert.NoResult(Run(weather));
     }
 
     [Fact]

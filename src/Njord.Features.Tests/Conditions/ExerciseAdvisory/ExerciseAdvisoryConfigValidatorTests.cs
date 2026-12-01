@@ -1,4 +1,5 @@
 using Njord.Features.Conditions.ExerciseAdvisory;
+using Njord.Tests.Shared;
 
 namespace Njord.Features.Tests.Conditions.ExerciseAdvisory;
 
@@ -7,7 +8,7 @@ public sealed class ExerciseAdvisoryConfigValidatorTests
     private readonly ExerciseAdvisoryConfigValidator _validator = new();
 
     [Fact]
-    public void The_defaults_are_valid() => Assert.True(_validator.Validate(null, new ExerciseAdvisoryConfig()).Succeeded);
+    public void The_defaults_are_valid() => ValidationAssert.Succeeded(_validator.Validate(null, new ExerciseAdvisoryConfig()));
 
     [Fact]
     public void Weights_not_summing_to_one_are_rejected()

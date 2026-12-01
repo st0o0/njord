@@ -6,6 +6,7 @@ using Njord.Core.Seasonal;
 using Njord.Features.Forecasts.SeasonalOutlook;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results.Forecasts;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -77,8 +78,8 @@ public sealed class SeasonalOutlookTests
     }
 
     [Fact]
-    public void Nothing_is_reported_without_seasonal_data() => Assert.Null(Run(Feature(), _october, ForecastOnly(Day())));
+    public void Nothing_is_reported_without_seasonal_data() => FeatureAssert.NoResult(Run(Feature(), _october, ForecastOnly(Day())));
 
     [Fact]
-    public void Nothing_is_reported_when_only_the_current_month_is_known() => Assert.Null(Run(Feature(), _october, With(Month(2026, 10))));
+    public void Nothing_is_reported_when_only_the_current_month_is_known() => FeatureAssert.NoResult(Run(Feature(), _october, With(Month(2026, 10))));
 }

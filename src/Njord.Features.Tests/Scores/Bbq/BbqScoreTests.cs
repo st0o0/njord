@@ -3,6 +3,7 @@ using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Scores.Bbq;
 using Njord.Messages.Results.Scores;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -60,7 +61,7 @@ public sealed class BbqScoreTests
     }
 
     [Fact]
-    public void Missing_weather_data_yields_nothing() => Assert.Null(Run(Feature(), Now, new LocationForecast(Lucerne)));
+    public void Missing_weather_data_yields_nothing() => FeatureAssert.NoResult(Run(Feature(), Now, new LocationForecast(Lucerne)));
 
     [Fact]
     public void The_feature_follows_its_configured_toggle()

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Features.Alerts.SmogRisk;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results.Alerts;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -47,7 +48,7 @@ public sealed class SmogRiskAlertTests
         var air = CleanAir(shape: (_, p) => p with { Pm25 = 55.0 });
         var forecast = Combined(weather, air);
 
-        Assert.Null(Run(Rule(), Now, forecast));
+        FeatureAssert.NoResult(Run(Rule(), Now, forecast));
     }
 
     [Fact]
@@ -57,7 +58,7 @@ public sealed class SmogRiskAlertTests
         var air = CleanAir(shape: (_, p) => p with { Pm25 = 10.0 });
         var forecast = Combined(weather, air);
 
-        Assert.Null(Run(Rule(), Now, forecast));
+        FeatureAssert.NoResult(Run(Rule(), Now, forecast));
     }
 
     [Fact]

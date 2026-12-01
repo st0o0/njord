@@ -3,6 +3,7 @@ using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Conditions.SolarYield;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -37,14 +38,14 @@ public sealed class SolarYieldTests
     {
         var forecast = ForecastOnly(Day((_, point) => point with { DirectRadiation = 500.0, DiffuseRadiation = 50.0 }));
 
-        Assert.Null(Run(Feature(), Now, forecast));
+        FeatureAssert.NoResult(Run(Feature(), Now, forecast));
     }
 
     [Fact]
     public void The_requirements_ask_for_global_tilted_irradiance() => Assert.Equal(ForecastParams.GlobalTiltedIrradiance, Feature().Descriptor.Requirements.Forecast);
 
     [Fact]
-    public void Nothing_is_reported_without_radiation_data() => Assert.Null(Run(Feature(), Now, ForecastOnly(Day())));
+    public void Nothing_is_reported_without_radiation_data() => FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(Day())));
 
     // 12 forecast hours today (12:00 to 23:00) and 24 forecast hours tomorrow, both as irradiance on the panel.
     private const double KwhPerWatt = PeakKw / 1000.0 * Efficiency;

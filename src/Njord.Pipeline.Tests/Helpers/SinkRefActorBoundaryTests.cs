@@ -15,7 +15,7 @@ public sealed class SinkRefActorBoundaryTests : Akka.Hosting.TestKit.TestKit
         builder.AddTestPersistence();
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task OfferAsync_completes_across_actor_boundary()
     {
         var received = new TaskCompletionSource<int>();
@@ -38,7 +38,7 @@ public sealed class SinkRefActorBoundaryTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(42, value);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task OfferAsync_completes_across_actor_boundary_with_budget_throttle()
     {
         var received = new TaskCompletionSource<int>();

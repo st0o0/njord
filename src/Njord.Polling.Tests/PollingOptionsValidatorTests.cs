@@ -109,7 +109,7 @@ public sealed class PollingOptionsValidatorTests
         var withComparison = ValidatorWith(["a", "b", "c"], 1).Validate(null, options);
 
         Assert.Multiple(
-            () => Assert.True(withoutComparison.Succeeded),
+            () => ValidationAssert.Succeeded(withoutComparison),
             () => Assert.Contains("exceeds the guard of 560", ValidationAssert.SingleFailure(withComparison)));
     }
 
@@ -118,6 +118,6 @@ public sealed class PollingOptionsValidatorTests
     {
         var options = new PollingOptions { PollInterval = TimeSpan.FromMinutes(1) };
 
-        Assert.True(ValidatorFor().Validate(null, options).Succeeded);
+        ValidationAssert.Succeeded(ValidatorFor().Validate(null, options));
     }
 }

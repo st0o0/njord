@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Features.Alerts.Ice;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results.Alerts;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -58,6 +59,6 @@ public sealed class IceAlertTests
     public void Warm_conditions_produce_null()
     {
         var weather = Day((_, p) => p with { Temperature = 10.0, Rain = 1.0, WeatherCode = 0 });
-        Assert.Null(Run(Rule(), Now, ForecastWithEnsemble(weather, EnsembleDay())));
+        FeatureAssert.NoResult(Run(Rule(), Now, ForecastWithEnsemble(weather, EnsembleDay())));
     }
 }

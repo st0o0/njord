@@ -21,7 +21,7 @@ public sealed class ForecastPipelineSettingsTests : Akka.Hosting.TestKit.TestKit
 
     private static readonly DateTimeOffset _start = new(2026, 7, 14, 12, 0, 0, TimeSpan.Zero);
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Default_thresholds_raise_no_frost_alert_for_mild_weather()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -32,7 +32,7 @@ public sealed class ForecastPipelineSettingsTests : Akka.Hosting.TestKit.TestKit
         await alerts.ExpectNoMsgAsync(TimeSpan.FromMilliseconds(500), ct);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Constructor_injected_thresholds_decide_the_alert_severity()
     {
         var ct = TestContext.Current.CancellationToken;

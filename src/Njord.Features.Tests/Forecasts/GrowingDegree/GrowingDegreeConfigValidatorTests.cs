@@ -8,7 +8,7 @@ public sealed class GrowingDegreeConfigValidatorTests
     private readonly GrowingDegreeConfigValidator _validator = new();
 
     [Fact]
-    public void The_defaults_are_valid() => Assert.True(_validator.Validate(null, new GrowingDegreeConfig()).Succeeded);
+    public void The_defaults_are_valid() => ValidationAssert.Succeeded(_validator.Validate(null, new GrowingDegreeConfig()));
 
     [Fact]
     public void A_temperature_below_minus_ten_is_rejected()
@@ -30,7 +30,7 @@ public sealed class GrowingDegreeConfigValidatorTests
     public void Boundary_values_are_accepted()
     {
         Assert.Multiple(
-            () => Assert.True(_validator.Validate(null, new GrowingDegreeConfig { BaseTemperature = -10 }).Succeeded),
-            () => Assert.True(_validator.Validate(null, new GrowingDegreeConfig { BaseTemperature = 30 }).Succeeded));
+            () => ValidationAssert.Succeeded(_validator.Validate(null, new GrowingDegreeConfig { BaseTemperature = -10 })),
+            () => ValidationAssert.Succeeded(_validator.Validate(null, new GrowingDegreeConfig { BaseTemperature = 30 })));
     }
 }

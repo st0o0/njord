@@ -3,6 +3,7 @@ using Njord.Core.AirQuality;
 using Njord.Core.Forecast;
 using Njord.Features.Scores.SleepQuality;
 using Njord.Messages.Results.Scores;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -73,7 +74,7 @@ public sealed class SleepQualityScoreTests
     }
 
     [Fact]
-    public void A_forecast_without_night_hours_produces_no_score() => Assert.Null(Run(Feature(), Now, Combined(Hourly(8), CleanAir(8))));
+    public void A_forecast_without_night_hours_produces_no_score() => FeatureAssert.NoResult(Run(Feature(), Now, Combined(Hourly(8), CleanAir(8))));
 
     [Fact]
     public void High_cape_without_rain_does_not_penalize() => Assert.Equal(100, ScoreFor(p => p with { Cape = 1500.0, Precipitation = 0.0 }));

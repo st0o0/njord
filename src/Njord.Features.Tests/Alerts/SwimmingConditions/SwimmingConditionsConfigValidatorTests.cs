@@ -1,4 +1,5 @@
 using Njord.Features.Alerts.SwimmingConditions;
+using Njord.Tests.Shared;
 
 namespace Njord.Features.Tests.Alerts.SwimmingConditions;
 
@@ -7,7 +8,7 @@ public sealed class SwimmingConditionsConfigValidatorTests
     private readonly SwimmingConditionsConfigValidator _validator = new();
 
     [Fact]
-    public void The_defaults_are_valid() => Assert.True(_validator.Validate(null, new SwimmingConditionsConfig()).Succeeded);
+    public void The_defaults_are_valid() => ValidationAssert.Succeeded(_validator.Validate(null, new SwimmingConditionsConfig()));
 
     [Fact]
     public void A_window_hours_below_one_is_rejected()

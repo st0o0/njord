@@ -16,7 +16,7 @@ public sealed class SinkRefHubConsumerTests : Akka.Hosting.TestKit.TestKit
         builder.AddTestPersistence();
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task OfferAsync_completes_with_ask_consumer_and_no_responder()
     {
         var blackhole = Sys.ActorOf(Props.Create(() => new BlackholeActor()));
@@ -56,7 +56,7 @@ public sealed class SinkRefHubConsumerTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(QueueOfferResult.Enqueued.Instance, result);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task OfferAsync_completes_with_real_budget_throttle()
     {
         var received = new TaskCompletionSource<int>();

@@ -1,4 +1,5 @@
 using Njord.Features.Conditions.ApproachingFront;
+using Njord.Tests.Shared;
 
 namespace Njord.Features.Tests.Conditions.ApproachingFront;
 
@@ -7,7 +8,7 @@ public sealed class ApproachingFrontConfigValidatorTests
     private readonly ApproachingFrontConfigValidator _validator = new();
 
     [Fact]
-    public void The_defaults_are_valid() => Assert.True(_validator.Validate(null, new ApproachingFrontConfig()).Succeeded);
+    public void The_defaults_are_valid() => ValidationAssert.Succeeded(_validator.Validate(null, new ApproachingFrontConfig()));
 
     [Fact]
     public void A_window_hours_below_one_is_rejected()

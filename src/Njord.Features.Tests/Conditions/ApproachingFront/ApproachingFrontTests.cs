@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Core.Domain;
 using Njord.Features.Conditions.ApproachingFront;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -34,10 +35,10 @@ public sealed class ApproachingFrontTests
     }
 
     [Fact]
-    public void A_pressure_drop_without_a_wind_shift_is_ignored() => Assert.Null(Run(Feature(), Now, ForecastOnly(Day()), Falling(190.0)));
+    public void A_pressure_drop_without_a_wind_shift_is_ignored() => FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(Day()), Falling(190.0)));
 
     [Fact]
-    public void Nothing_is_reported_without_a_previous_cycle() => Assert.Null(Run(Feature(), Now, Falling(315.0)));
+    public void Nothing_is_reported_without_a_previous_cycle() => FeatureAssert.NoResult(Run(Feature(), Now, Falling(315.0)));
 
     [Fact]
     public void Lowered_pressure_threshold_catches_smaller_drops()
@@ -49,7 +50,7 @@ public sealed class ApproachingFrontTests
             WindDirection = hour >= 8 ? 315.0 : 180.0,
         }));
 
-        Assert.Null(Run(Feature(), Now, ForecastOnly(Day()), weather));
+        FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(Day()), weather));
 
         var custom = Feature(new ApproachingFrontConfig { Enabled = true, PressureDropThresholdHpa = 2.0 });
         Assert.IsType<ApproachingFrontResult>(Run(custom, Now, ForecastOnly(Day()), weather));

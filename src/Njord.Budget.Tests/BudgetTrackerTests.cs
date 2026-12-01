@@ -38,7 +38,7 @@ public sealed class BudgetTrackerTests : Akka.Hosting.TestKit.TestKit
         await ExpectTerminatedAsync(tracker, cancellationToken: TestContext.Current.CancellationToken);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Recorded_calls_are_reported_as_weighted_usage()
     {
         var tracker = CreateTracker();
@@ -49,7 +49,7 @@ public sealed class BudgetTrackerTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal((6, 6), await UsageOf(tracker, TestContext.Current.CancellationToken));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Status_pairs_the_usage_with_the_effective_limits()
     {
         _polling = Options.Create(AppSettingsDefaults.Options<PollingOptions>(o => o.Budget = new RequestBudget(250_000, 60)));
@@ -62,7 +62,7 @@ public sealed class BudgetTrackerTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(new BudgetStatusResult(MonthlyUsed: 2, DailyUsed: 2, MonthlyLimit: 250_000, DailyLimit: 10_000), status);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_new_day_resets_only_the_daily_counter()
     {
         var tracker = CreateTracker();
@@ -75,7 +75,7 @@ public sealed class BudgetTrackerTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal((7, 2), await UsageOf(tracker, TestContext.Current.CancellationToken));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_restarted_tracker_recovers_usage_from_the_journal()
     {
         var tracker = CreateTracker();
@@ -89,7 +89,7 @@ public sealed class BudgetTrackerTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal((7, 7), await UsageOf(recovered, TestContext.Current.CancellationToken));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Recovery_after_a_month_change_drops_the_previous_months_usage()
     {
         var tracker = CreateTracker();

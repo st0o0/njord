@@ -68,7 +68,7 @@ public sealed class OpenMeteoClientTests
         return captured;
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_forecast_uri_carries_variables_and_days_without_models()
     {
         var uri = await Capture("api", http => Forecast(http, ForecastParams.Rain | ForecastParams.Temperature), TestContext.Current.CancellationToken);
@@ -78,7 +78,7 @@ public sealed class OpenMeteoClientTests
             uri);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_forecast_uri_lists_the_configured_models()
     {
         var options = new ForecastOptions { Models = ["icon_seamless", "gfs_seamless"] };
@@ -88,7 +88,7 @@ public sealed class OpenMeteoClientTests
         Assert.Contains("&models=icon_seamless,gfs_seamless&", uri);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task A_multi_model_forecast_fetch_returns_the_first_model_as_primary_and_all_models()
     {
         var options = new ForecastOptions { Models = ["ecmwf_ifs025_ensemble_mean", "ecmwf_aifs025_ensemble_mean"] };
@@ -103,7 +103,7 @@ public sealed class OpenMeteoClientTests
             () => Assert.Equal(2, success.Models.Count));
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_ensemble_uri_carries_models_and_spread_variables()
     {
         var uri = await Capture("ensemble-api", http => Ensemble(http, EnsembleParams.TemperatureSpread | EnsembleParams.PrecipitationSpread), TestContext.Current.CancellationToken);
@@ -113,7 +113,7 @@ public sealed class OpenMeteoClientTests
             uri);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_ensemble_uri_lists_all_models_comma_separated()
     {
         string[] models = ["ecmwf_aifs025_ensemble_mean", "ecmwf_ifs025_ensemble_mean", "ukmo_global_ensemble_mean_20km"];
@@ -123,7 +123,7 @@ public sealed class OpenMeteoClientTests
         Assert.Contains("&models=ecmwf_aifs025_ensemble_mean,ecmwf_ifs025_ensemble_mean,ukmo_global_ensemble_mean_20km&", uri);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task A_multi_model_ensemble_fetch_returns_spread_and_model_forecasts()
     {
         string[] models = ["ecmwf_ifs025_ensemble_mean", "ecmwf_aifs025_ensemble_mean"];
@@ -148,7 +148,7 @@ public sealed class OpenMeteoClientTests
         Assert.Equal(single.CallWeight * 3, triple.CallWeight);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_forecast_uri_carries_tilt_and_azimuth_when_global_tilted_irradiance_is_requested()
     {
         var solar = new SolarOptions { Tilt = 25, Azimuth = 135 };
@@ -160,7 +160,7 @@ public sealed class OpenMeteoClientTests
             uri);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_air_quality_uri_carries_location_variables_and_days()
     {
         var uri = await Capture("air-quality-api", http => Air(http), TestContext.Current.CancellationToken);
@@ -170,7 +170,7 @@ public sealed class OpenMeteoClientTests
             uri);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_flood_uri_carries_location_variables_and_days()
     {
         var uri = await Capture("flood-api", http => Flood(http), TestContext.Current.CancellationToken);
@@ -180,7 +180,7 @@ public sealed class OpenMeteoClientTests
             uri);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_flood_uri_carries_the_ensemble_parameter_when_enabled()
     {
         var uri = await Capture("flood-api", http => Flood(http, new FloodOptions { IncludeEnsemble = true }), TestContext.Current.CancellationToken);
@@ -190,7 +190,7 @@ public sealed class OpenMeteoClientTests
             uri);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task The_marine_uri_carries_location_variables_and_days()
     {
         var uri = await Capture("marine-api", http => Marine(http), TestContext.Current.CancellationToken);
@@ -200,7 +200,7 @@ public sealed class OpenMeteoClientTests
             uri);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task Coordinates_use_the_invariant_culture()
     {
         var previous = CultureInfo.CurrentCulture;
@@ -241,7 +241,7 @@ public sealed class OpenMeteoClientTests
             () => Assert.Equal(1, Marine(http).CallWeight));
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task A_forecast_response_is_mapped_into_a_weather_domain_forecast()
     {
         var http = StubOpenMeteoHandler.ClientFor("api", HttpStatusCode.OK, OpenMeteoFixtures.ForecastHourly);
@@ -255,7 +255,7 @@ public sealed class OpenMeteoClientTests
             () => Assert.Equal(20.5, forecast.Points[0].Temperature));
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task An_ensemble_response_is_mapped_into_spread_points()
     {
         var http = StubOpenMeteoHandler.ClientFor("ensemble-api", HttpStatusCode.OK, OpenMeteoFixtures.EnsembleSpread);
@@ -270,7 +270,7 @@ public sealed class OpenMeteoClientTests
             () => Assert.Equal(1.7, point.TemperatureSpread));
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task A_flood_response_is_mapped_into_a_daily_domain_forecast()
     {
         var http = StubOpenMeteoHandler.ClientFor("flood-api", HttpStatusCode.OK, OpenMeteoFixtures.FloodDaily);
@@ -282,7 +282,7 @@ public sealed class OpenMeteoClientTests
         Assert.Equal(120.0, Assert.Single(forecast.Points).Discharge);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task A_marine_response_is_mapped_into_a_domain_forecast()
     {
         var http = StubOpenMeteoHandler.ClientFor("marine-api", HttpStatusCode.OK, OpenMeteoFixtures.MarineHourly);
@@ -297,7 +297,7 @@ public sealed class OpenMeteoClientTests
             () => Assert.Equal(19.5, point.WaterTemperature));
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task A_bad_request_returns_empty()
     {
         var http = StubOpenMeteoHandler.ClientFor("api", HttpStatusCode.BadRequest, OpenMeteoFixtures.NoDataReason);
@@ -307,7 +307,7 @@ public sealed class OpenMeteoClientTests
         Assert.IsType<FetchEmpty>(result);
     }
 
-    [Theory(Timeout = 5000)]
+    [Theory(Timeout = 5_000)]
     [InlineData(HttpStatusCode.TooManyRequests)]
     [InlineData(HttpStatusCode.InternalServerError)]
     [InlineData(HttpStatusCode.ServiceUnavailable)]
@@ -321,7 +321,7 @@ public sealed class OpenMeteoClientTests
         Assert.Equal(PollFailureReason.Transport, error.Reason);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task A_malformed_body_returns_a_transport_error()
     {
         var http = StubOpenMeteoHandler.ClientFor("api", HttpStatusCode.OK, OpenMeteoFixtures.Malformed);
@@ -332,7 +332,7 @@ public sealed class OpenMeteoClientTests
         Assert.Equal(PollFailureReason.Transport, error.Reason);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task A_cancelled_token_cancels_the_fetch()
     {
         var http = StubOpenMeteoHandler.ClientFor("flood-api", HttpStatusCode.OK, OpenMeteoFixtures.FloodDaily);

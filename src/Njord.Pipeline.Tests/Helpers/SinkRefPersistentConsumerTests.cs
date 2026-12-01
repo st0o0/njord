@@ -15,7 +15,7 @@ public sealed class SinkRefPersistentConsumerTests : Akka.Hosting.TestKit.TestKi
         builder.AddTestPersistence();
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task Persistent_actor_can_offer_after_recovery_via_sinkref()
     {
         var received = new TaskCompletionSource<int>();
@@ -32,7 +32,7 @@ public sealed class SinkRefPersistentConsumerTests : Akka.Hosting.TestKit.TestKi
         Assert.Equal(99, value);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task Persistent_actor_with_recovery_events_can_offer_via_sinkref()
     {
         var persistenceId = $"consumer-{Guid.NewGuid():N}";

@@ -3,6 +3,7 @@ using Njord.Core.AirQuality;
 using Njord.Core.Forecast;
 using Njord.Features.Scores.AsthmaRisk;
 using Njord.Messages.Results.Scores;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -99,7 +100,7 @@ public sealed class AsthmaRiskScoreTests
     }
 
     [Fact]
-    public void Missing_air_quality_data_produces_no_score() => Assert.Null(Run(Feature(), Now, Combined(Uniform(Calm), CleanAir(0))));
+    public void Missing_air_quality_data_produces_no_score() => FeatureAssert.NoResult(Run(Feature(), Now, Combined(Uniform(Calm), CleanAir(0))));
 
     [Fact]
     public void Cold_and_rapid_change_stack_multiplicatively()

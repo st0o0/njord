@@ -196,10 +196,10 @@ public sealed class WeatherAlertsTests
     }
 
     [Fact]
-    public void Missing_weather_produces_no_alert() => Assert.Null(Run(new FrostAlert(Opts(new FrostConfig { Thresholds = FrostConfig.DefaultThresholds })), Now, new LocationForecast(Lucerne)));
+    public void Missing_weather_produces_no_alert() => FeatureAssert.NoResult(Run(new FrostAlert(Opts(new FrostConfig { Thresholds = FrostConfig.DefaultThresholds })), Now, new LocationForecast(Lucerne)));
 
     [Fact]
-    public void Missing_ensemble_produces_no_alert_for_ensemble_requiring_alerts() => Assert.Null(Run(new FrostAlert(Opts(new FrostConfig { Thresholds = FrostConfig.DefaultThresholds })), Now, ForecastOnly(Uniform(p => p with { Temperature = -6.0 }))));
+    public void Missing_ensemble_produces_no_alert_for_ensemble_requiring_alerts() => FeatureAssert.NoResult(Run(new FrostAlert(Opts(new FrostConfig { Thresholds = FrostConfig.DefaultThresholds })), Now, ForecastOnly(Uniform(p => p with { Temperature = -6.0 }))));
 
     [Fact]
     public void Independent_features_alert_independently_on_the_same_forecast()

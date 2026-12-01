@@ -18,7 +18,7 @@ namespace Njord.Features.Tests.Alerts;
 public sealed class AlertThresholdConfigTests
 {
     [Fact]
-    public void Uv_validator_accepts_the_defaults() => Assert.True(new UvConfigValidator().Validate(null, new UvConfig { Thresholds = UvConfig.DefaultThresholds }).Succeeded);
+    public void Uv_validator_accepts_the_defaults() => ValidationAssert.Succeeded(new UvConfigValidator().Validate(null, new UvConfig { Thresholds = UvConfig.DefaultThresholds }));
 
     [Fact]
     public void Uv_validator_rejects_three_values()
@@ -40,7 +40,7 @@ public sealed class AlertThresholdConfigTests
     public void Pm25_validator_accepts_the_defaults_and_rejects_descending_values()
     {
         Assert.Multiple(
-            () => Assert.True(new Pm25ConfigValidator().Validate(null, new Pm25Config { Thresholds = Pm25Config.DefaultThresholds }).Succeeded),
+            () => ValidationAssert.Succeeded(new Pm25ConfigValidator().Validate(null, new Pm25Config { Thresholds = Pm25Config.DefaultThresholds })),
             () => Assert.Contains("must be strictly ascending", ValidationAssert.SingleFailure(new Pm25ConfigValidator().Validate(null, new Pm25Config { Thresholds = [50, 25, 15] }))));
     }
 
@@ -48,7 +48,7 @@ public sealed class AlertThresholdConfigTests
     public void Pollen_validator_accepts_the_defaults_and_rejects_two_values()
     {
         Assert.Multiple(
-            () => Assert.True(new PollenConfigValidator().Validate(null, new PollenConfig { Thresholds = PollenConfig.DefaultThresholds }).Succeeded),
+            () => ValidationAssert.Succeeded(new PollenConfigValidator().Validate(null, new PollenConfig { Thresholds = PollenConfig.DefaultThresholds })),
             () => Assert.Contains("needs exactly three values", ValidationAssert.SingleFailure(new PollenConfigValidator().Validate(null, new PollenConfig { Thresholds = [20, 50] }))));
     }
 
@@ -56,7 +56,7 @@ public sealed class AlertThresholdConfigTests
     public void Thunderstorm_validator_accepts_the_defaults_and_rejects_descending_values()
     {
         Assert.Multiple(
-            () => Assert.True(new ThunderstormConfigValidator().Validate(null, new ThunderstormConfig { CapeThresholds = ThunderstormConfig.DefaultCapeThresholds }).Succeeded),
+            () => ValidationAssert.Succeeded(new ThunderstormConfigValidator().Validate(null, new ThunderstormConfig { CapeThresholds = ThunderstormConfig.DefaultCapeThresholds })),
             () => Assert.Contains("Njord:Features:Thunderstorm:CapeThresholds must be strictly ascending", ValidationAssert.SingleFailure(new ThunderstormConfigValidator().Validate(null, new ThunderstormConfig { CapeThresholds = [2500, 1500, 1000] }))));
     }
 
@@ -66,7 +66,7 @@ public sealed class AlertThresholdConfigTests
         var validator = new FloodRainConfigValidator();
 
         Assert.Multiple(
-            () => Assert.True(validator.Validate(null, new FloodRainConfig()).Succeeded),
+            () => ValidationAssert.Succeeded(validator.Validate(null, new FloodRainConfig())),
             () => Assert.Contains("HeavyRainThreshold must be greater than 0", ValidationAssert.SingleFailure(validator.Validate(null, new FloodRainConfig { HeavyRainThreshold = 0 }))),
             () => Assert.Contains("ForecastDays must be between 1 and 210", ValidationAssert.SingleFailure(validator.Validate(null, new FloodRainConfig { ForecastDays = 211 }))),
             () => Assert.False(validator.Validate(null, new FloodRainConfig { ForecastDays = 0 }).Succeeded));
@@ -78,7 +78,7 @@ public sealed class AlertThresholdConfigTests
         var validator = new FloodRiskConfigValidator();
 
         Assert.Multiple(
-            () => Assert.True(validator.Validate(null, new FloodRiskConfig()).Succeeded),
+            () => ValidationAssert.Succeeded(validator.Validate(null, new FloodRiskConfig())),
             () => Assert.Contains("MedianFactor must be greater than 1", ValidationAssert.SingleFailure(validator.Validate(null, new FloodRiskConfig { MedianFactor = 1 }))),
             () => Assert.Contains("ForecastDays must be between 1 and 210", ValidationAssert.SingleFailure(validator.Validate(null, new FloodRiskConfig { ForecastDays = 0 }))));
     }
@@ -123,7 +123,7 @@ public sealed class AlertThresholdConfigTests
         var forecast = new LocationForecast(Lucerne, FloodFixtures.Rain(1.2), Flood: FloodFixtures.FloodForecast(FloodFixtures.Point(0, 110), FloodFixtures.Point(1, 130)));
 
         Assert.Multiple(
-            () => Assert.Null(Run(new FloodRainAlert(Options.Create(new FloodRainConfig { Enabled = true })), Now, forecast)),
+            () => FeatureAssert.NoResult(Run(new FloodRainAlert(Options.Create(new FloodRainConfig { Enabled = true })), Now, forecast)),
             () => Assert.IsType<FloodRainAlertResult>(Run(new FloodRainAlert(Options.Create(new FloodRainConfig { Enabled = true, HeavyRainThreshold = 25 })), Now, forecast)));
     }
 
@@ -133,7 +133,7 @@ public sealed class AlertThresholdConfigTests
         var forecast = new LocationForecast(Lucerne, FloodFixtures.Rain(1.5), Flood: FloodFixtures.FloodForecast(FloodFixtures.Point(0, 110), FloodFixtures.Point(10, 130)));
 
         Assert.Multiple(
-            () => Assert.Null(Run(new FloodRainAlert(Options.Create(new FloodRainConfig { Enabled = true })), Now, forecast)),
+            () => FeatureAssert.NoResult(Run(new FloodRainAlert(Options.Create(new FloodRainConfig { Enabled = true })), Now, forecast)),
             () => Assert.IsType<FloodRainAlertResult>(Run(new FloodRainAlert(Options.Create(new FloodRainConfig { Enabled = true, ForecastDays = 14 })), Now, forecast)));
     }
 
@@ -155,7 +155,7 @@ public sealed class AlertThresholdConfigTests
         var forecast = new LocationForecast(Lucerne, FloodFixtures.Rain(0.0), Flood: FloodFixtures.FloodForecast(FloodFixtures.Point(10, 900)));
 
         Assert.Multiple(
-            () => Assert.Null(Run(new FloodRiskAlert(Options.Create(new FloodRiskConfig { Enabled = true })), Now, forecast)),
+            () => FeatureAssert.NoResult(Run(new FloodRiskAlert(Options.Create(new FloodRiskConfig { Enabled = true })), Now, forecast)),
             () => Assert.IsType<FloodRiskAlertResult>(Run(new FloodRiskAlert(Options.Create(new FloodRiskConfig { Enabled = true, ForecastDays = 14 })), Now, forecast)));
     }
 
@@ -167,7 +167,7 @@ public sealed class AlertThresholdConfigTests
         var custom = new ThunderstormAlert(Options.Create(new ThunderstormConfig { CapeThresholds = [500, 1000, 2000] }));
 
         Assert.Multiple(
-            () => Assert.Null(Run(defaults, Now, ForecastWithEnsemble(weather, EnsembleDay()))),
+            () => FeatureAssert.NoResult(Run(defaults, Now, ForecastWithEnsemble(weather, EnsembleDay()))),
             () => Assert.IsType<ThunderstormAlertResult>(Run(custom, Now, ForecastWithEnsemble(weather, EnsembleDay()))));
     }
 }

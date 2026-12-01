@@ -20,7 +20,7 @@ public sealed class BudgetGateStageTests : Akka.Hosting.TestKit.TestKit
             _ => maxCallWeight, maxCallWeight));
     }
 
-    [Fact(Timeout = 10000)]
+    [Fact(Timeout = 10_000)]
     public async Task Element_passes_immediately_when_tokens_available()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -42,7 +42,7 @@ public sealed class BudgetGateStageTests : Akka.Hosting.TestKit.TestKit
         await tracker.ExpectMsgAsync<RecordApiCall>(cancellationToken: ct);
     }
 
-    [Fact(Timeout = 10000)]
+    [Fact(Timeout = 10_000)]
     public async Task Parked_element_is_released_after_token_refill()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -70,7 +70,7 @@ public sealed class BudgetGateStageTests : Akka.Hosting.TestKit.TestKit
 
     private static readonly int[] _expected = [10, 20, 30];
 
-    [Fact(Timeout = 15000)]
+    [Fact(Timeout = 15_000)]
     public async Task Consecutive_heavy_elements_are_serialized_not_rejected()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -94,7 +94,7 @@ public sealed class BudgetGateStageTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(_expected, result.ToArray());
     }
 
-    [Fact(Timeout = 10000)]
+    [Fact(Timeout = 10_000)]
     public async Task Rate_refresh_updates_the_token_rate()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -121,7 +121,7 @@ public sealed class BudgetGateStageTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(2, result.Count);
     }
 
-    [Fact(Timeout = 10000)]
+    [Fact(Timeout = 10_000)]
     public async Task Upstream_completion_drains_parked_element()
     {
         var ct = TestContext.Current.CancellationToken;

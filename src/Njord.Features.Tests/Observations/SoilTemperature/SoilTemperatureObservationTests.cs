@@ -4,6 +4,7 @@ using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Observations.SoilTemperature;
 using Njord.Messages.Results;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.FeatureRunner;
 
 namespace Njord.Features.Tests.Observations.SoilTemperature;
@@ -28,5 +29,5 @@ public sealed class SoilTemperatureObservationTests
     }
 
     [Fact]
-    public void Missing_value_yields_null() => Assert.Null(Run(Rule(), _now, Build(null)));
+    public void Missing_value_yields_null() => FeatureAssert.NoResult(Run(Rule(), _now, Build(null)));
 }

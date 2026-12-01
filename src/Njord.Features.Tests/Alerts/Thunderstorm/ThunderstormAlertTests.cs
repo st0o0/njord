@@ -3,6 +3,7 @@ using Njord.Core.Forecast;
 using Njord.Features.Alerts.Thunderstorm;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results.Alerts;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -62,7 +63,7 @@ public sealed class ThunderstormAlertTests
     public void Cape_below_threshold_produces_null()
     {
         var weather = Day((_, p) => p with { Cape = 500.0, WindGusts = 10.0 });
-        Assert.Null(Run(Rule(), Now, ForecastWithEnsemble(weather, EnsembleDay())));
+        FeatureAssert.NoResult(Run(Rule(), Now, ForecastWithEnsemble(weather, EnsembleDay())));
     }
 
     [Fact]

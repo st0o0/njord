@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Core.Forecast;
 using Njord.Features.Conditions.IrrigationNeed;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -70,5 +71,5 @@ public sealed class IrrigationNeedConditionTests
     }
 
     [Fact]
-    public void Missing_soil_moisture_skips_the_rule() => Assert.Null(Run(Feature(), Now, ForecastOnly(Uniform(p => p with { SoilMoisture0To1Cm = null }))));
+    public void Missing_soil_moisture_skips_the_rule() => FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(Uniform(p => p with { SoilMoisture0To1Cm = null }))));
 }

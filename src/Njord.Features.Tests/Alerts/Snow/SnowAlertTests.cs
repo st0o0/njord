@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Features.Alerts.Snow;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results.Alerts;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -53,7 +54,7 @@ public sealed class SnowAlertTests
     public void No_snowfall_data_produces_null()
     {
         var weather = Day();
-        Assert.Null(Run(Rule(), Now, ForecastWithEnsemble(weather, EnsembleDay())));
+        FeatureAssert.NoResult(Run(Rule(), Now, ForecastWithEnsemble(weather, EnsembleDay())));
     }
 
     [Fact]

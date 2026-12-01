@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Core.Domain;
 using Njord.Features.Trends.ConfidenceTrend;
 using Njord.Messages.Results.Trends;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -46,10 +47,10 @@ public sealed class ConfidenceTrendTests
     }
 
     [Fact]
-    public void Nothing_is_reported_without_ensemble_data() => Assert.Null(Run(Feature(), Now, new LocationForecast(Lucerne), new LocationForecast(Lucerne)));
+    public void Nothing_is_reported_without_ensemble_data() => FeatureAssert.NoResult(Run(Feature(), Now, new LocationForecast(Lucerne), new LocationForecast(Lucerne)));
 
     [Fact]
-    public void Nothing_is_reported_without_spread_data_on_first_cycle() => Assert.Null(Run(Feature(), Now, new LocationForecast(Lucerne)));
+    public void Nothing_is_reported_without_spread_data_on_first_cycle() => FeatureAssert.NoResult(Run(Feature(), Now, new LocationForecast(Lucerne)));
 
     [Fact]
     public void Lower_threshold_detects_smaller_shifts()

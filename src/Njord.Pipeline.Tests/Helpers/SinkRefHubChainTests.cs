@@ -14,7 +14,7 @@ public sealed class SinkRefHubChainTests : Akka.Hosting.TestKit.TestKit
         builder.AddTestPersistence();
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task OfferAsync_completes_through_sinkref_to_mergehub_with_broadcasthub()
     {
         var received = new TaskCompletionSource<int>();
@@ -46,7 +46,7 @@ public sealed class SinkRefHubChainTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(QueueOfferResult.Enqueued.Instance, result);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task OfferAsync_completes_with_throttle_between_mergehub_and_broadcasthub()
     {
         var received = new TaskCompletionSource<int>();
@@ -83,7 +83,7 @@ public sealed class SinkRefHubChainTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(QueueOfferResult.Enqueued.Instance, result);
     }
 
-    [Fact(Timeout = 5000)]
+    [Fact(Timeout = 5_000)]
     public async Task OfferAsync_completes_with_no_broadcasthub_consumers()
     {
         var (mergeHubSink, mergeHubSource) = MergeHub.Source<int>(perProducerBufferSize: 16)

@@ -1,4 +1,5 @@
 using Njord.Features.Scores.Bbq;
+using Njord.Tests.Shared;
 
 namespace Njord.Features.Tests.Scores.Bbq;
 
@@ -7,7 +8,7 @@ public sealed class BbqConfigValidatorTests
     private readonly BbqConfigValidator _validator = new();
 
     [Fact]
-    public void The_defaults_are_valid() => Assert.True(_validator.Validate(null, new BbqConfig()).Succeeded);
+    public void The_defaults_are_valid() => ValidationAssert.Succeeded(_validator.Validate(null, new BbqConfig()));
 
     [Fact]
     public void Weights_not_summing_to_one_are_rejected()
@@ -30,7 +31,7 @@ public sealed class BbqConfigValidatorTests
             CloudWeight = 0.15,
         });
 
-        Assert.True(result.Succeeded);
+        ValidationAssert.Succeeded(result);
     }
 
     [Fact]

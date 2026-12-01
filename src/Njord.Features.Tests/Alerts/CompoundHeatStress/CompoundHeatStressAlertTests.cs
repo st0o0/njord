@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Features.Alerts.CompoundHeatStress;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results.Alerts;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -74,7 +75,7 @@ public sealed class CompoundHeatStressAlertTests
     {
         var weather = Uniform(p => p with { ApparentTemperature = 45.0 });
 
-        Assert.Null(Run(Feature(), Now, Combined(weather, CleanAir())));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(weather, CleanAir())));
     }
 
     [Fact]
@@ -94,11 +95,11 @@ public sealed class CompoundHeatStressAlertTests
         var weather = Uniform(p => p with { UvIndex = 9.0, BoundaryLayerHeight = 1500.0 });
         var air = CleanAir(shape: (_, p) => p with { Pm25 = 16.0 });
 
-        Assert.Null(Run(Feature(), Now, Combined(weather, air)));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(weather, air)));
     }
 
     [Fact]
-    public void Safe_conditions_raise_nothing() => Assert.Null(Run(Feature(), Now, Combined(Day(), CleanAir())));
+    public void Safe_conditions_raise_nothing() => FeatureAssert.NoResult(Run(Feature(), Now, Combined(Day(), CleanAir())));
 
     [Fact]
     public void Uv_pathway_respects_configured_thresholds()
@@ -108,7 +109,7 @@ public sealed class CompoundHeatStressAlertTests
         var weather = Uniform(p => p with { UvIndex = 9.0, BoundaryLayerHeight = 300.0 });
         var air = CleanAir(shape: (_, p) => p with { Pm25 = 25.0 });
 
-        Assert.Null(Run(feature, Now, Combined(weather, air)));
+        FeatureAssert.NoResult(Run(feature, Now, Combined(weather, air)));
     }
 
     [Fact]

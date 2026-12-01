@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Core.Domain;
 using Njord.Features.Conditions.RagweedPollen;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -30,6 +31,6 @@ public sealed class RagweedPollenTests
         var aq = CleanAir();
         var forecast = new LocationForecast(Lucerne, AirQuality: aq);
 
-        Assert.Null(Run(Rule(), Now, forecast));
+        FeatureAssert.NoResult(Run(Rule(), Now, forecast));
     }
 }

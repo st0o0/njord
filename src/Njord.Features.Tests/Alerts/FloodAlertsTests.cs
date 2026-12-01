@@ -6,6 +6,7 @@ using Njord.Features.Alerts.FloodRisk;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results.Alerts;
 using Njord.Messages.Stream;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.FloodFixtures;
 
@@ -41,10 +42,10 @@ public sealed class FloodAlertsTests
     }
 
     [Fact]
-    public void Discharge_at_the_p75_percentile_raises_nothing() => Assert.Null(Run(Risk(), Now, Risky(Point(0, 150, median: 100, p75: 150))));
+    public void Discharge_at_the_p75_percentile_raises_nothing() => FeatureAssert.NoResult(Run(Risk(), Now, Risky(Point(0, 150, median: 100, p75: 150))));
 
     [Fact]
-    public void Discharge_within_twice_the_median_raises_nothing() => Assert.Null(Run(Risk(), Now, Risky(Point(0, 190, median: 100, p75: 300))));
+    public void Discharge_within_twice_the_median_raises_nothing() => FeatureAssert.NoResult(Run(Risk(), Now, Risky(Point(0, 190, median: 100, p75: 300))));
 
     [Fact]
     public void Discharge_above_the_historical_maximum_is_red()
@@ -68,7 +69,7 @@ public sealed class FloodAlertsTests
     }
 
     [Fact]
-    public void Days_beyond_the_seven_day_window_are_ignored() => Assert.Null(Run(Risk(), Now, Risky(Point(10, 900))));
+    public void Days_beyond_the_seven_day_window_are_ignored() => FeatureAssert.NoResult(Run(Risk(), Now, Risky(Point(10, 900))));
 
     [Fact]
     public void Most_members_above_the_threshold_give_high_confidence()

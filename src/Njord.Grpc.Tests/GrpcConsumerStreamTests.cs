@@ -20,7 +20,7 @@ public sealed class GrpcConsumerStreamTests : Akka.Hosting.TestKit.TestKit
 
     private readonly FakeTimeProvider _time = new(TestTimeConstants.BudgetEpoch);
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task An_entity_stream_request_hands_out_a_source_ref()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -32,7 +32,7 @@ public sealed class GrpcConsumerStreamTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(7, completed.RequestId);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task The_entity_stream_starts_with_a_snapshot_of_the_current_entity_states()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -48,7 +48,7 @@ public sealed class GrpcConsumerStreamTests : Akka.Hosting.TestKit.TestKit
         }, TimeSpan.FromSeconds(5), cancellationToken: ct);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Later_results_are_delivered_as_state_updates()
     {
         var ct = TestContext.Current.CancellationToken;

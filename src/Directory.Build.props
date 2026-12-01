@@ -18,4 +18,24 @@
         <IsPackable>false</IsPackable>
     </PropertyGroup>
 
+    <PropertyGroup Condition="$(MSBuildProjectName.Contains('Tests')) AND !$(MSBuildProjectName.EndsWith('.Shared'))">
+        <OutputType>Exe</OutputType>
+        <IsTestProject>true</IsTestProject>
+    </PropertyGroup>
+
+    <ItemGroup Condition="$(MSBuildProjectName.Contains('Tests')) AND !$(MSBuildProjectName.EndsWith('.Shared'))">
+        <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+        <PackageReference Include="xunit.v3.mtp-v2" />
+    </ItemGroup>
+
+    <ItemGroup Condition="$(MSBuildProjectName.Contains('Tests')) AND !$(MSBuildProjectName.EndsWith('.Shared'))">
+        <Using Include="Xunit" />
+    </ItemGroup>
+
+    <ItemGroup Condition="$(MSBuildProjectName.Contains('Tests')) AND !$(MSBuildProjectName.EndsWith('.Shared'))">
+        <Content Include="..\xunit.runner.json" Link="xunit.runner.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
 </Project>

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Njord.Features.Scores.AllergySeverity;
 using Njord.Messages.Results.Scores;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -60,7 +61,7 @@ public sealed class AllergySeverityScoreTests
     {
         var weather = Uniform(p => p with { WindSpeed = 2.0 });
 
-        Assert.Null(Run(Feature(), Now, Combined(weather, CleanAir())));
+        FeatureAssert.NoResult(Run(Feature(), Now, Combined(weather, CleanAir())));
     }
 
     [Fact]

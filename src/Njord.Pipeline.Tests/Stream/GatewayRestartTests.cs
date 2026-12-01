@@ -33,7 +33,7 @@ public sealed class GatewayRestartTests : Akka.Hosting.TestKit.TestKit
     private readonly FakeEnsembleClient _ensemble = new();
     private readonly FaultyOnceBudgetProvider _budget = new();
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_gateway_fault_keeps_the_consumer_stream_open()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -63,7 +63,7 @@ public sealed class GatewayRestartTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(_lucerne.Name, weather.Location.Name);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_gateway_fault_does_not_make_the_read_model_attach_again()
     {
         var ct = TestContext.Current.CancellationToken;

@@ -73,7 +73,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
         return (completed, received);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_weather_fetch_uses_the_weather_client_and_delivers_weather_points()
     {
         var (completed, received) = await FetchAsync(DomainKind.Forecast, TestContext.Current.CancellationToken);
@@ -88,7 +88,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
             () => Assert.Equal(0, _airQuality.Calls + _flood.Calls + _marine.Calls));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task An_air_quality_fetch_uses_the_air_quality_client_and_delivers_air_quality_points()
     {
         var (completed, received) = await FetchAsync(DomainKind.AirQuality, TestContext.Current.CancellationToken);
@@ -100,7 +100,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
             () => Assert.Equal(0, _weather.Calls + _flood.Calls + _marine.Calls));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_flood_fetch_uses_the_flood_client_and_delivers_daily_flood_points()
     {
         var (completed, received) = await FetchAsync(DomainKind.Flood, TestContext.Current.CancellationToken);
@@ -114,7 +114,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
             () => Assert.Equal(0, _weather.Calls + _airQuality.Calls + _marine.Calls));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_marine_fetch_uses_the_marine_client_and_delivers_hourly_marine_points()
     {
         var (completed, received) = await FetchAsync(DomainKind.Marine, TestContext.Current.CancellationToken);
@@ -128,7 +128,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
             () => Assert.Equal(0, _weather.Calls + _airQuality.Calls + _flood.Calls));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_seasonal_fetch_uses_the_seasonal_client_and_delivers_monthly_points()
     {
         var (completed, received) = await FetchAsync(DomainKind.Seasonal, TestContext.Current.CancellationToken);
@@ -142,7 +142,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
             () => Assert.Equal(0, _weather.Calls + _airQuality.Calls + _flood.Calls + _marine.Calls));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_client_without_data_is_answered_with_no_data_and_nothing_reaches_the_pipeline()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -158,7 +158,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
         await _forecasts.ExpectNoMsgAsync(TimeSpan.FromMilliseconds(200), ct);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_throwing_client_is_answered_with_a_transport_failure()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -174,7 +174,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
         await _forecasts.ExpectNoMsgAsync(TimeSpan.FromMilliseconds(200), ct);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_domain_without_a_client_is_rejected_without_a_fetch()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -193,7 +193,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
             () => Assert.Equal(0, _flood.Calls));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task The_reply_carries_the_requested_location()
     {
         var (completed, _) = await FetchAsync(DomainKind.Forecast, TestContext.Current.CancellationToken);
@@ -201,7 +201,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(_lucerne, completed.Location);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_failure_reply_carries_the_requested_location()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -214,7 +214,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(_lucerne, failed.Location);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_full_request_queue_rejects_the_overflow_as_queue_full()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -237,7 +237,7 @@ public sealed class OpenMeteoGatewayRoutingTests : Akka.Hosting.TestKit.TestKit
         }
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_multi_model_ensemble_fetch_offers_every_model_before_the_primary_forecast()
     {
         var ct = TestContext.Current.CancellationToken;

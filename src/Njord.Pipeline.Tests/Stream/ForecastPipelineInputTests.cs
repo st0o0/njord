@@ -36,7 +36,7 @@ public sealed class ForecastPipelineInputTests : Akka.Hosting.TestKit.TestKit
     private static DomainDataReceived Ensemble(Location location) =>
         DomainData.Received(location, DomainData.Ensemble(_start, temperatureSpread: 0.5));
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task The_output_is_available_before_any_producer_attaches()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -49,7 +49,7 @@ public sealed class ForecastPipelineInputTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(7, completed.RequestId);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_sink_request_is_answered_with_its_request_id()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -62,7 +62,7 @@ public sealed class ForecastPipelineInputTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal(5, completed.RequestId);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Domain_data_of_two_producers_is_published_as_weather_events()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -83,7 +83,7 @@ public sealed class ForecastPipelineInputTests : Akka.Hosting.TestKit.TestKit
             () => Assert.Equal("Bern", fromSecond.Location.Name));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Weather_below_the_frost_threshold_raises_a_frost_alert()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -102,7 +102,7 @@ public sealed class ForecastPipelineInputTests : Akka.Hosting.TestKit.TestKit
             () => Assert.Equal(ConfidenceLevel.High, raised.Level));
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_disabled_enrichment_raises_nothing_even_when_its_domain_data_is_present()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -117,7 +117,7 @@ public sealed class ForecastPipelineInputTests : Akka.Hosting.TestKit.TestKit
         await consumer.ExpectNoMsgAsync(TimeSpan.FromMilliseconds(500), ct);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_completed_producer_does_not_end_the_hub_or_the_consumer_stream()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -137,7 +137,7 @@ public sealed class ForecastPipelineInputTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal("Bern", received.Location.Name);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_failed_producer_does_not_end_the_hub_or_the_consumer_stream()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -156,7 +156,7 @@ public sealed class ForecastPipelineInputTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal("Bern", received.Location.Name);
     }
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task A_producer_change_keeps_the_analysis_running_for_the_same_location()
     {
         var ct = TestContext.Current.CancellationToken;

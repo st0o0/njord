@@ -17,6 +17,7 @@ using Njord.Features.Alerts.Visibility;
 using Njord.Features.Alerts.WetBulbDanger;
 using Njord.Features.Alerts.WindChill;
 using Njord.Messages.Results;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -39,7 +40,7 @@ public sealed class AlertWindowHoursTests
         var forecast = ForecastWithEnsemble(weather, EnsembleDay());
         Assert.Multiple(
             () => Assert.NotNull(Run(create(FullWindow), Now, forecast)),
-            () => Assert.Null(Run(create(ShortWindow), Now, forecast)));
+            () => FeatureAssert.NoResult(Run(create(ShortWindow), Now, forecast)));
     }
 
     [Fact]
@@ -136,6 +137,6 @@ public sealed class AlertWindowHoursTests
 
         Assert.Multiple(
             () => Assert.NotNull(Run(Create(FullWindow), Now, forecast)),
-            () => Assert.Null(Run(Create(ShortWindow), Now, forecast)));
+            () => FeatureAssert.NoResult(Run(Create(ShortWindow), Now, forecast)));
     }
 }

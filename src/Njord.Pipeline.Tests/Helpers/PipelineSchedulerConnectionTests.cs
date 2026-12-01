@@ -9,7 +9,7 @@ public sealed class PipelineSchedulerConnectionTests : Akka.Hosting.TestKit.Test
 {
     protected override void ConfigureAkka(AkkaConfigurationBuilder builder, IServiceProvider provider) => builder.AddTestPersistence();
 
-    [Fact(Timeout = 30000)]
+    [Fact(Timeout = 30_000)]
     public async Task Persistent_scheduler_connects_and_offers_through_full_pipeline()
     {
         var offered = new TaskCompletionSource<int>();

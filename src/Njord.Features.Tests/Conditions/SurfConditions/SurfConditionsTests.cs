@@ -5,6 +5,7 @@ using Njord.Core.Forecast;
 using Njord.Core.Marine;
 using Njord.Features.Conditions.SurfConditions;
 using Njord.Messages.Results.Scores;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.MarineFixtures;
 
@@ -36,8 +37,8 @@ public sealed class SurfConditionsTests
     public void Missing_marine_or_swell_data_yields_nothing()
     {
         Assert.Multiple(
-            () => Assert.Null(Run(Feature(), Now, new LocationForecast(Lucerne))),
-            () => Assert.Null(Run(Feature(), Now, new LocationForecast(Lucerne, Marine: MarineForecast(Point(0))))));
+            () => FeatureAssert.NoResult(Run(Feature(), Now, new LocationForecast(Lucerne))),
+            () => FeatureAssert.NoResult(Run(Feature(), Now, new LocationForecast(Lucerne, Marine: MarineForecast(Point(0))))));
     }
 
     [Fact]

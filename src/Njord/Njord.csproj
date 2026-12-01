@@ -39,8 +39,4 @@
   <ProjectReference Include="..\Njord.Features\Njord.Features.csproj" />
 </ItemGroup>
 
-<ItemGroup>
-  <Folder Include="data\" />
-</ItemGroup>
-
 </Project>

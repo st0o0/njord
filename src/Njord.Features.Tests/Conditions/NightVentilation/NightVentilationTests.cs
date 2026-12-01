@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Njord.Features.Conditions.NightVentilation;
 using Njord.Messages.Results.Conditions;
+using Njord.Tests.Shared;
 using static Njord.Tests.Shared.AlertRuleFixture;
 using static Njord.Tests.Shared.FeatureRunner;
 using static Njord.Tests.Shared.LifestyleFixture;
@@ -27,21 +28,21 @@ public sealed class NightVentilationTests
     }
 
     [Fact]
-    public void Nothing_is_reported_when_tomorrow_stays_mild() => Assert.Null(Run(Feature(), Now, ForecastOnly(Hourly(48))));
+    public void Nothing_is_reported_when_tomorrow_stays_mild() => FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(Hourly(48))));
 
     [Fact]
     public void Nothing_is_reported_when_the_night_stays_warm()
     {
         var weather = Hourly(48, (hour, p) => p with { Temperature = hour == 26 ? 31.0 : 22.0 });
 
-        Assert.Null(Run(Feature(), Now, ForecastOnly(weather)));
+        FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(weather)));
     }
 
     [Fact]
     public void Lowered_peak_threshold_triggers_on_milder_days()
     {
         var weather = Hourly(48, (hour, p) => hour == 26 ? p with { Temperature = 26.0 } : p);
-        Assert.Null(Run(Feature(), Now, ForecastOnly(weather)));
+        FeatureAssert.NoResult(Run(Feature(), Now, ForecastOnly(weather)));
 
         var custom = Feature(new NightVentilationConfig { Enabled = true, HotDayPeakCelsius = 25.0 });
         Assert.IsType<NightVentilationResult>(Run(custom, Now, ForecastOnly(weather)));
