@@ -2,6 +2,7 @@ using Akka.Actor;
 using Akka.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using Njord.Core;
 using Njord.Core.Configuration;
 using Njord.Core.Domain;
@@ -16,6 +17,10 @@ namespace Njord.Grpc.Tests;
 public sealed class NjordGrpcServiceTests : Akka.Hosting.TestKit.TestKit
 {
     private static readonly Location _vienna = new("Vienna", 48.2, 16.37);
+    private static readonly DateTimeOffset _processStart = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime();
+    private static readonly TimeSpan _uptime = TimeSpan.FromSeconds(90);
+
+    private readonly FakeTimeProvider _time = new(_processStart + _uptime);
 
     protected override void ConfigureAkka(AkkaConfigurationBuilder builder, IServiceProvider provider) =>
         builder.WithActors((system, registry) =>
@@ -102,8 +107,8 @@ public sealed class NjordGrpcServiceTests : Akka.Hosting.TestKit.TestKit
 
         Assert.Multiple(
             () => Assert.NotEmpty(status.Version),
-            () => Assert.True(status.UptimeSeconds >= 0),
-            () => Assert.NotNull(status.ProcessStart));
+            () => Assert.Equal((long)_uptime.TotalSeconds, status.UptimeSeconds),
+            () => Assert.Equal(_processStart, status.ProcessStart.ToDateTimeOffset()));
     }
 
     [Fact(Timeout = 30_000)]
@@ -125,7 +130,7 @@ public sealed class NjordGrpcServiceTests : Akka.Hosting.TestKit.TestKit
             rules,
             Options.Create(new NjordOptions { ResolvedLocations = [_vienna] }),
             Options.Create(new ActiveModels()));
-        return new NjordGrpcService(ActorRegistry, Sys, registry, TimeProvider.System,
+        return new NjordGrpcService(ActorRegistry, Sys, registry, _time,
             TestServiceInfo.Opts(AppSettingsDefaults.Options<PollingOptions>()), rules, NullLogger<NjordGrpcService>.Instance);
     }
 

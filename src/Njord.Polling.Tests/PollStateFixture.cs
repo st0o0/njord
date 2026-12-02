@@ -10,24 +10,17 @@ internal static class PollStateFixture
     public static readonly DateTimeOffset T0 = TestTimeConstants.PipelineEpoch;
     public static readonly Location Lucerne = new("lucerne", 47.05, 8.31);
 
-    private static readonly int[] _forecastOnly = [(int)DomainKind.Forecast];
+    private static readonly PersistedDomainKind[] _forecastOnly = [PersistedDomainKind.Forecast];
 
-    private static readonly int[] _allDomains =
-        [(int)DomainKind.Forecast, (int)DomainKind.AirQuality, (int)DomainKind.Flood, (int)DomainKind.Marine];
+    private static readonly PersistedDomainKind[] _allDomains =
+        [PersistedDomainKind.Forecast, PersistedDomainKind.AirQuality, PersistedDomainKind.Flood, PersistedDomainKind.Marine];
 
-    public static Dictionary<int, TimeSpan> IntervalsFor(params (DomainKind Domain, TimeSpan Interval)[] overrides)
-    {
-        var intervals = new Dictionary<int, TimeSpan>();
-        foreach (var (domain, interval) in overrides)
-        {
-            intervals[(int)domain] = interval;
-        }
+    public static PersistedDomainInterval[] IntervalsFor(params (DomainKind Domain, TimeSpan Interval)[] overrides) =>
+        [.. overrides.Select(o => new PersistedDomainInterval(o.Domain.ToPersistence(), o.Interval))];
 
-        return intervals;
-    }
+    public static PersistedDomainInterval[] DefaultIntervals(params DomainKind[] domains) =>
+        [.. domains.Select(d => new PersistedDomainInterval(d.ToPersistence(), DomainDefaults.PollInterval(d)))];
 
-    public static Dictionary<int, TimeSpan> DefaultIntervals(params DomainKind[] domains) =>
-        domains.ToDictionary(d => (int)d, DomainDefaults.PollInterval);
 
     public static PollWorkerState Started(DateTimeOffset? at = null, TimeSpan? forecastInterval = null) =>
         PollWorkerState.Empty.Apply(new PollingStarted("lucerne", _forecastOnly,
@@ -40,16 +33,16 @@ internal static class PollStateFixture
             T0));
 
     public static DomainPolled Changed(DomainKind domain, int hash, DateTimeOffset at) =>
-        new((int)domain, PersistedDomainPollOutcome.Changed, hash, at, null);
+        new(domain.ToPersistence(), PersistedDomainPollOutcome.Changed, hash, at, null);
 
     public static DomainPolled Unchanged(DomainKind domain, DateTimeOffset at) =>
-        new((int)domain, PersistedDomainPollOutcome.Unchanged, null, at, null);
+        new(domain.ToPersistence(), PersistedDomainPollOutcome.Unchanged, null, at, null);
 
     public static DomainPolled Failed(DomainKind domain, DateTimeOffset at, TimeSpan? delay = null) =>
-        new((int)domain, PersistedDomainPollOutcome.Failed, null, at, delay ?? TimeSpan.FromMinutes(1));
+        new(domain.ToPersistence(), PersistedDomainPollOutcome.Failed, null, at, delay ?? TimeSpan.FromMinutes(1));
 
     public static DomainPolled NoData(DomainKind domain, DateTimeOffset at) =>
-        new((int)domain, PersistedDomainPollOutcome.NoData, null, at, PollWorkerState.SuspendedRecheckInterval);
+        new(domain.ToPersistence(), PersistedDomainPollOutcome.NoData, null, at, PollWorkerState.SuspendedRecheckInterval);
 
     public static PollWorkerState WithChanges(DomainKind domain = DomainKind.Forecast) =>
         Started()

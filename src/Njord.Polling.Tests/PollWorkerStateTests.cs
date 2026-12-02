@@ -103,12 +103,46 @@ public sealed class PollWorkerStateTests
         Assert.Equal(PollPhase.Active, state.GetDomain(DomainKind.Forecast).Phase);
     }
 
-    [Fact]
-    public void An_unknown_outcome_throws()
+    [Theory]
+    [InlineData(PersistedDomainPollOutcome.Unknown)]
+    [InlineData((PersistedDomainPollOutcome)99)]
+    public void An_unknown_or_undefined_outcome_throws(PersistedDomainPollOutcome outcome)
     {
-        var evt = new DomainPolled((int)DomainKind.Forecast, (PersistedDomainPollOutcome)99, null, T0, null);
+        var evt = new DomainPolled(PersistedDomainKind.Forecast, outcome, null, T0, null);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => Started().Apply(evt));
+    }
+
+    [Fact]
+    public void An_event_for_the_unknown_domain_kind_throws()
+    {
+        var evt = new DomainPolled(PersistedDomainKind.Unknown, PersistedDomainPollOutcome.Unchanged, null, T0, null);
+
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => Started().Apply(evt));
+
+        Assert.Equal("domain", ex.ParamName);
+    }
+
+    [Fact]
+    public void A_snapshot_domain_with_the_unknown_phase_throws()
+    {
+        var snapshot = new PersistedPollWorkerState("lucerne", true,
+            [new PersistedDomainState(PersistedDomainKind.Forecast, 7, PersistedPollPhase.Unknown)]);
+
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => snapshot.FromPersistence());
+
+        Assert.Equal("phase", ex.ParamName);
+    }
+
+    [Fact]
+    public void A_snapshot_domain_with_the_unknown_domain_kind_throws()
+    {
+        var snapshot = new PersistedPollWorkerState("lucerne", true,
+            [new PersistedDomainState(PersistedDomainKind.Unknown, 7, PersistedPollPhase.Active)]);
+
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => snapshot.FromPersistence());
+
+        Assert.Equal("domain", ex.ParamName);
     }
 
     // --- Per-domain intervals ---
@@ -190,10 +224,10 @@ public sealed class PollWorkerStateTests
     [Fact]
     public void A_persisted_domain_without_a_failure_count_recovers_as_zero()
     {
-        var legacy = new PersistedPollWorkerState("lucerne", true,
-            [new PersistedDomainState((int)DomainKind.Forecast, 7)]);
+        var snapshot = new PersistedPollWorkerState("lucerne", true,
+            [new PersistedDomainState(PersistedDomainKind.Forecast, 7, PersistedPollPhase.Active)]);
 
-        Assert.Equal(0, legacy.FromPersistence().GetDomain(DomainKind.Forecast).ConsecutiveFailures);
+        Assert.Equal(0, snapshot.FromPersistence().GetDomain(DomainKind.Forecast).ConsecutiveFailures);
     }
 
     // --- Stopping and resuming ---
@@ -203,7 +237,7 @@ public sealed class PollWorkerStateTests
     {
         var state = WithChanges();
         var stopped = state.Apply(new PollingStopped(T0.AddHours(7)));
-        var resumed = stopped.Apply(new PollingStarted("lucerne", [(int)DomainKind.Forecast],
+        var resumed = stopped.Apply(new PollingStarted("lucerne", [PersistedDomainKind.Forecast],
             IntervalsFor((DomainKind.Forecast, _forecastInterval)), T0.AddHours(8)));
 
         Assert.Multiple(

@@ -15,7 +15,7 @@ public sealed class OutputKindTests
     [Fact]
     public void All_output_kinds_are_present()
     {
-        var values = Enum.GetValues<OutputKind>();
+        var values = Enum.GetValues<OutputKind>().Where(v => v != OutputKind.Unknown).ToArray();
 
         Assert.Equal(7, values.Length);
     }

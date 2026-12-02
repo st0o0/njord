@@ -1,4 +1,5 @@
 using Akka.Actor;
+using Akka.Event;
 using Akka.Streams;
 using Akka.Streams.Dsl;
 using Terp.Akka;
@@ -14,6 +15,7 @@ internal sealed class ProductionLikePipelineActor : ReceiveActor, IWithStash
     public ProductionLikePipelineActor(TaskCompletionSource<int> offered)
     {
         var mat = Context.Materializer();
+        var log = Context.GetLogger();
         var blackhole = Context.ActorOf(Props.Create(() => new BlackholeActor()));
 
         var (mergeHubSink, mergeHubSource) = MergeHub.Source<int>(perProducerBufferSize: 16)
@@ -24,7 +26,7 @@ internal sealed class ProductionLikePipelineActor : ReceiveActor, IWithStash
 
         mergeHubSource
             .SelectAsyncUnordered(2, x => Task.FromResult(x))
-            .ResumeOnError()
+            .ResumeOnError(log)
             .Buffer(32, OverflowStrategy.Backpressure)
             .To(broadcastHubSink)
             .Run(mat);

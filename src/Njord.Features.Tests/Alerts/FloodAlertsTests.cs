@@ -113,7 +113,16 @@ public sealed class FloodAlertsTests
     }
 
     [Fact]
-    public void Flood_risk_fires_with_only_flood_data() => Assert.NotNull(Run(Risk(), Now, new LocationForecast(Lucerne, Flood: FloodForecast(Point(0, 160, median: 100, p75: 150)))));
+    public void Flood_risk_fires_with_only_flood_data()
+    {
+        var alert = Assert.IsType<FloodRiskAlertResult>(
+            Run(Risk(), Now, new LocationForecast(Lucerne, Flood: FloodForecast(Point(0, 160, median: 100, p75: 150)))));
+
+        Assert.Multiple(
+            () => Assert.Equal(AlertSeverity.Orange, alert.Severity),
+            () => Assert.Equal(160.0, alert.TriggerValue),
+            () => Assert.Equal(150.0, alert.Threshold));
+    }
 
     [Fact]
     public void Heavy_rain_with_rising_discharge_above_the_median_is_orange()

@@ -9,7 +9,7 @@ public sealed class WireFormatTests
 
     private static readonly PersistedPollWorkerState _state = new(
         "lucerne", true,
-        [new PersistedDomainState(0, 42, PersistedPollPhase.Active, _utc, _utc.AddHours(3), 0, TimeSpan.FromMinutes(60))],
+        [new PersistedDomainState(PersistedDomainKind.Forecast, 42, PersistedPollPhase.Active, _utc, _utc.AddHours(3), 0, TimeSpan.FromMinutes(60))],
         47.05, 8.31);
 
     [Fact]
@@ -22,18 +22,18 @@ public sealed class WireFormatTests
             .Select(row => JsonConvert.SerializeObject(row.Data, Formatting.Indented))));
 
     [Fact]
-    public void Should_deserialize_a_domain_state_written_before_poll_interval()
+    public void Should_deserialize_a_domain_state_without_its_optional_members()
     {
-        const string oldFormat = """{ "Domain": 1, "LastHash": 7 }""";
-        var recovered = JsonConvert.DeserializeObject<PersistedDomainState>(oldFormat);
-        Assert.Equal(new PersistedDomainState(1, 7), recovered);
+        const string stored = """{ "Domain": 2, "LastHash": 7, "Phase": 1 }""";
+        var recovered = JsonConvert.DeserializeObject<PersistedDomainState>(stored);
+        Assert.Equal(new PersistedDomainState(PersistedDomainKind.AirQuality, 7, PersistedPollPhase.Active), recovered);
     }
 
     [Fact]
-    public void Should_deserialize_a_worker_state_written_before_the_redesign()
+    public void Should_deserialize_a_worker_state_without_its_optional_members()
     {
-        const string oldFormat = """{ "Location": "lucerne", "Active": true }""";
-        var recovered = JsonConvert.DeserializeObject<PersistedPollWorkerState>(oldFormat);
+        const string stored = """{ "Location": "lucerne", "Active": true }""";
+        var recovered = JsonConvert.DeserializeObject<PersistedPollWorkerState>(stored);
         Assert.NotNull(recovered);
         Assert.Multiple(
             () => Assert.Equal("lucerne", recovered.Location),
@@ -42,22 +42,17 @@ public sealed class WireFormatTests
     }
 
     [Fact]
-    public void Should_keep_the_stored_numbers_of_persisted_poll_phases()
+    public void Should_keep_the_stored_numbers_of_the_persisted_enums_with_unknown_at_zero()
     {
         Assert.Multiple(
-            () => Assert.Equal(0, (int)PersistedPollPhase.Active),
-            () => Assert.Equal(2, (int)PersistedPollPhase.Suspended),
-            () => Assert.Equal(2, Enum.GetValues<PersistedPollPhase>().Length));
-    }
-
-    [Fact]
-    public void Should_keep_the_stored_numbers_of_persisted_domain_poll_outcomes()
-    {
-        Assert.Multiple(
-            () => Assert.Equal(0, (int)PersistedDomainPollOutcome.Changed),
-            () => Assert.Equal(1, (int)PersistedDomainPollOutcome.Unchanged),
-            () => Assert.Equal(2, (int)PersistedDomainPollOutcome.Failed),
-            () => Assert.Equal(3, (int)PersistedDomainPollOutcome.NoData),
-            () => Assert.Equal(4, Enum.GetValues<PersistedDomainPollOutcome>().Length));
+            () => Assert.Equal(
+                [(0, "Unknown"), (1, "Forecast"), (2, "AirQuality"), (3, "Flood"), (4, "Marine"), (5, "Seasonal"), (6, "Ensemble")],
+                Enum.GetValues<PersistedDomainKind>().Select(v => ((int)v, v.ToString()))),
+            () => Assert.Equal(
+                [(0, "Unknown"), (1, "Active"), (2, "Suspended")],
+                Enum.GetValues<PersistedPollPhase>().Select(v => ((int)v, v.ToString()))),
+            () => Assert.Equal(
+                [(0, "Unknown"), (1, "Changed"), (2, "Unchanged"), (3, "Failed"), (4, "NoData")],
+                Enum.GetValues<PersistedDomainPollOutcome>().Select(v => ((int)v, v.ToString()))));
     }
 }

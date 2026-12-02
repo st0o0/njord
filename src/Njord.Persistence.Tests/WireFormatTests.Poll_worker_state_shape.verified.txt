@@ -1,11 +1,11 @@
-{
+﻿{
   "Location": "lucerne",
   "Active": true,
   "DomainStates": [
     {
-      "Domain": 0,
+      "Domain": 1,
       "LastHash": 42,
-      "Phase": 0,
+      "Phase": 1,
       "LastChanged": "2026-07-15T10:00:00+00:00",
       "NextPollAt": "2026-07-15T13:00:00+00:00",
       "ConsecutiveFailures": 0,

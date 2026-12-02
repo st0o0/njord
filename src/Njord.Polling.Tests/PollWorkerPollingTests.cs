@@ -20,10 +20,10 @@ public sealed class PollWorkerPollingTests : Akka.Hosting.TestKit.TestKit
     private static readonly PollTarget _target = new(_lucerne);
     private static readonly IReadOnlyList<DomainKind> _enabledDomains = [DomainKind.Forecast, DomainKind.AirQuality];
 
-    private static readonly Dictionary<int, TimeSpan> _intervals = new()
+    private static readonly Dictionary<DomainKind, TimeSpan> _intervals = new()
     {
-        [(int)DomainKind.Forecast] = _forecastInterval,
-        [(int)DomainKind.AirQuality] = _forecastInterval,
+        [DomainKind.Forecast] = _forecastInterval,
+        [DomainKind.AirQuality] = _forecastInterval,
     };
 
     private readonly FakeTimeProvider _time = new(TestTimeConstants.PipelineEpoch);
@@ -142,6 +142,12 @@ public sealed class PollWorkerPollingTests : Akka.Hosting.TestKit.TestKit
         await StartedWorkerAsync(ct);
 
         var report = await AnswerAllAndLastReportAsync(Completed(42), ct);
+
+        Assert.Multiple(
+            () => Assert.Equal(PollWorkerOutcome.Changed, report.Outcome),
+            () => Assert.Equal(PollPhase.Active, report.State.Phase),
+            () => Assert.Equal(_time.GetUtcNow(), report.State.LastChangeUtc),
+            () => Assert.Equal(_time.GetUtcNow() + _forecastInterval - DomainPollStateExtensions.SteadyBuffer, report.State.NextPollUtc));
     }
 
     [Fact(Timeout = 30_000)]

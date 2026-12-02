@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Njord.Core;
 using Njord.Core.Configuration;
+using Njord.Grpc.Configuration;
 using Njord.Messages.Stream;
 using Njord.Tests.Shared;
 
@@ -17,6 +18,9 @@ public sealed class GrpcConsumerStreamTests : Akka.Hosting.TestKit.TestKit
 
     private static readonly Location _vienna = new("Vienna", 48.2, 16.37);
     private static readonly TimeSpan _askTimeout = TimeSpan.FromSeconds(3);
+
+    // Akka.Streams KeepAlive reads DateTime.UtcNow for its deadline, so TestScheduler cannot drive it: use a short real interval.
+    private static readonly TimeSpan _keepAliveInterval = TimeSpan.FromMilliseconds(100);
 
     private readonly FakeTimeProvider _time = new(TestTimeConstants.BudgetEpoch);
 
@@ -69,7 +73,7 @@ public sealed class GrpcConsumerStreamTests : Akka.Hosting.TestKit.TestKit
         Assert.Equal("vienna_heat", changed.EntityId);
     }
 
-    [Fact(Timeout = 60_000)]
+    [Fact(Timeout = 10_000)]
     public async Task Entity_stream_delivers_keepalives_through_sourceref()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -80,7 +84,7 @@ public sealed class GrpcConsumerStreamTests : Akka.Hosting.TestKit.TestKit
         var firstKeepAlive = await completed.SourceRef.Source
             .Where(static e => e is ConsumerKeepAlive)
             .RunWith(Sink.First<ConsumerEvent>(), Sys.Materializer())
-            .WaitAsync(TimeSpan.FromSeconds(45), ct);
+            .WaitAsync(TimeSpan.FromSeconds(8), ct);
 
         Assert.IsType<ConsumerKeepAlive>(firstKeepAlive);
     }
@@ -96,7 +100,7 @@ public sealed class GrpcConsumerStreamTests : Akka.Hosting.TestKit.TestKit
             [new EntityTestRule("Heat")],
             Options.Create(new NjordOptions { ResolvedLocations = [_vienna] }),
             Options.Create(new ActiveModels()));
-        var consumer = Sys.ActorOf(Props.Create(() => new GrpcConsumer(registry, _time)), $"grpc-consumer-{Guid.NewGuid():N}");
+        var consumer = Sys.ActorOf(Props.Create(() => new GrpcConsumer(registry, _time, Options.Create(new GrpcOptions { KeepAliveInterval = _keepAliveInterval }))), $"grpc-consumer-{Guid.NewGuid():N}");
         var testPipeline = await ready.Task.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
         return (consumer, testPipeline.Queue);
     }

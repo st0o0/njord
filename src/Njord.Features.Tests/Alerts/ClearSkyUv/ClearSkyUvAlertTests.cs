@@ -56,6 +56,10 @@ public sealed class ClearSkyUvAlertTests
         var rule = new ClearSkyUvAlert(Opts(new ClearSkyUvConfig { Enabled = true, Thresholds = ClearSkyUvConfig.DefaultThresholds }));
         var weather = Uniform(p => p with { UvIndexClearSky = 9.0, IsDay = 1.0 });
         var result = Run(rule, Now, ForecastOnly(weather));
-        Assert.NotNull(result);
+        var alert = Assert.IsType<ClearSkyUvAlertResult>(result);
+        Assert.Multiple(
+            () => Assert.Equal(AlertSeverity.Orange, alert.Severity),
+            () => Assert.Equal(9.0, alert.TriggerValue),
+            () => Assert.Equal(8.0, alert.Threshold));
     }
 }

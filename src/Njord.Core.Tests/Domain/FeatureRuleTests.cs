@@ -2,6 +2,7 @@ using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Messages.Results;
 using Njord.Messages.Stream;
+using Njord.Tests.Shared;
 
 namespace Njord.Core.Tests.Domain;
 
@@ -17,7 +18,7 @@ public sealed class FeatureRuleTests
         var ring = new RingBuffer<LocationForecast>(1);
         ring.Push(new LocationForecast(_testLocation));
 
-        var result = rule.Execute(ring, DateTimeOffset.UtcNow);
+        var result = rule.Execute(ring, TestTimeConstants.NoonAnchor);
 
         Assert.Null(result);
     }
@@ -29,7 +30,7 @@ public sealed class FeatureRuleTests
         var ring = new RingBuffer<LocationForecast>(1);
         ring.Push(ForecastWithWeather());
 
-        var result = rule.Execute(ring, DateTimeOffset.UtcNow);
+        var result = rule.Execute(ring, TestTimeConstants.NoonAnchor);
 
         Assert.Null(result);
     }
@@ -41,7 +42,7 @@ public sealed class FeatureRuleTests
         var ring = new RingBuffer<LocationForecast>(1);
         ring.Push(ForecastWithWeather());
 
-        var result = rule.Execute(ring, DateTimeOffset.UtcNow);
+        var result = rule.Execute(ring, TestTimeConstants.NoonAnchor);
 
         Assert.NotNull(result);
         Assert.IsType<TestFeatureResult>(result);
@@ -57,7 +58,7 @@ public sealed class FeatureRuleTests
         ring.Push(ForecastWithWeather());
         ring.Push(ForecastWithWeather());
 
-        rule.Execute(ring, DateTimeOffset.UtcNow);
+        rule.Execute(ring, TestTimeConstants.NoonAnchor);
 
         Assert.NotNull(rule.CapturedHistory);
         Assert.Equal(3, rule.CapturedHistory!.Count);
@@ -71,7 +72,7 @@ public sealed class FeatureRuleTests
         ring.Push(ForecastWithWeather());
         ring.Push(ForecastWithWeather());
 
-        rule.Execute(ring, DateTimeOffset.UtcNow);
+        rule.Execute(ring, TestTimeConstants.NoonAnchor);
 
         Assert.NotNull(rule.CapturedHistory);
         Assert.Equal(2, rule.CapturedHistory!.Count);

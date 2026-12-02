@@ -22,7 +22,7 @@ public sealed class ApiVariableMappingCompletenessTests
 
         Assert.Multiple(
             () => Assert.Equal(flags.Count, variables.Distinct().Count()),
-            () => Assert.Equal(Enum.GetValues<ForecastApiVariable>().Length, variables.Count),
+            () => Assert.Equal(Enum.GetValues<ForecastApiVariable>().Count(v => v != ForecastApiVariable.Unknown), variables.Count),
             () => Assert.Equal(variables.Count, ApiVariableNames.For<ForecastApiVariable>().Count),
             () => Assert.All(variables, v => Assert.False(string.IsNullOrEmpty(v.ToApiName()))));
     }
@@ -36,7 +36,7 @@ public sealed class ApiVariableMappingCompletenessTests
 
         Assert.Multiple(
             () => Assert.Equal(flags.Count, variables.Distinct().Count()),
-            () => Assert.Equal(Enum.GetValues<AirQualityApiVariable>().Length, variables.Count),
+            () => Assert.Equal(Enum.GetValues<AirQualityApiVariable>().Count(v => v != AirQualityApiVariable.Unknown), variables.Count),
             () => Assert.Equal(variables.Count, ApiVariableNames.For<AirQualityApiVariable>().Count),
             () => Assert.All(variables, v => Assert.False(string.IsNullOrEmpty(v.ToApiName()))));
     }
@@ -50,7 +50,7 @@ public sealed class ApiVariableMappingCompletenessTests
 
         Assert.Multiple(
             () => Assert.Equal(flags.Count, variables.Distinct().Count()),
-            () => Assert.Equal(Enum.GetValues<FloodApiVariable>().Length, variables.Count),
+            () => Assert.Equal(Enum.GetValues<FloodApiVariable>().Count(v => v != FloodApiVariable.Unknown), variables.Count),
             () => Assert.Equal(variables.Count, ApiVariableNames.For<FloodApiVariable>().Count),
             () => Assert.All(variables, v => Assert.False(string.IsNullOrEmpty(v.ToApiName()))));
     }
@@ -64,7 +64,7 @@ public sealed class ApiVariableMappingCompletenessTests
 
         Assert.Multiple(
             () => Assert.Equal(flags.Count, variables.Distinct().Count()),
-            () => Assert.Equal(Enum.GetValues<MarineApiVariable>().Length, variables.Count),
+            () => Assert.Equal(Enum.GetValues<MarineApiVariable>().Count(v => v != MarineApiVariable.Unknown), variables.Count),
             () => Assert.Equal(variables.Count, ApiVariableNames.For<MarineApiVariable>().Count),
             () => Assert.All(variables, v => Assert.False(string.IsNullOrEmpty(v.ToApiName()))));
     }
@@ -78,7 +78,7 @@ public sealed class ApiVariableMappingCompletenessTests
 
         Assert.Multiple(
             () => Assert.Equal(flags.Count, variables.Distinct().Count()),
-            () => Assert.Equal(Enum.GetValues<SeasonalApiVariable>().Length, variables.Count),
+            () => Assert.Equal(Enum.GetValues<SeasonalApiVariable>().Count(v => v != SeasonalApiVariable.Unknown), variables.Count),
             () => Assert.Equal(variables.Count, ApiVariableNames.For<SeasonalApiVariable>().Count),
             () => Assert.All(variables, v => Assert.False(string.IsNullOrEmpty(v.ToApiName()))));
     }
@@ -92,7 +92,7 @@ public sealed class ApiVariableMappingCompletenessTests
 
         Assert.Multiple(
             () => Assert.Equal(flags.Count, variables.Distinct().Count()),
-            () => Assert.Equal(Enum.GetValues<SeasonalWeeklyApiVariable>().Length, variables.Count),
+            () => Assert.Equal(Enum.GetValues<SeasonalWeeklyApiVariable>().Count(v => v != SeasonalWeeklyApiVariable.Unknown), variables.Count),
             () => Assert.Equal(variables.Count, ApiVariableNames.For<SeasonalWeeklyApiVariable>().Count),
             () => Assert.All(variables, v => Assert.False(string.IsNullOrEmpty(v.ToApiName()))));
     }

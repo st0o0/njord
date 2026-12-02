@@ -14,4 +14,12 @@ public sealed class TimeResolutionTests
 
         Assert.Equal("resolution", ex.ParamName);
     }
+
+    [Fact]
+    public void The_unknown_resolution_throws()
+    {
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => TimeResolution.Unknown.ToTimeSpan());
+
+        Assert.Equal("resolution", ex.ParamName);
+    }
 }

@@ -27,4 +27,12 @@ public sealed class AirQualityOptionsValidatorTests
 
         Assert.Contains("AirQuality.Region", ValidationAssert.SingleFailure(result));
     }
+
+    [Fact]
+    public void Should_reject_the_unknown_region()
+    {
+        var result = _validator.Validate(null, new AirQualityOptions { Region = AirQualityRegion.Unknown });
+
+        Assert.Contains("AirQuality.Region", ValidationAssert.SingleFailure(result));
+    }
 }

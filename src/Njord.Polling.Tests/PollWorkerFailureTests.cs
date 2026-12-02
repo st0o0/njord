@@ -19,10 +19,10 @@ public sealed class PollWorkerFailureTests : Akka.Hosting.TestKit.TestKit
     private static readonly PollTarget _target = new(_lucerne);
     private static readonly IReadOnlyList<DomainKind> _enabledDomains = [DomainKind.Forecast, DomainKind.AirQuality];
 
-    private static readonly Dictionary<int, TimeSpan> _intervals = new()
+    private static readonly Dictionary<DomainKind, TimeSpan> _intervals = new()
     {
-        [(int)DomainKind.Forecast] = _forecastInterval,
-        [(int)DomainKind.AirQuality] = _forecastInterval,
+        [DomainKind.Forecast] = _forecastInterval,
+        [DomainKind.AirQuality] = _forecastInterval,
     };
 
     private readonly FakeTimeProvider _time = new(TestTimeConstants.PipelineEpoch);
@@ -240,6 +240,24 @@ public sealed class PollWorkerFailureTests : Akka.Hosting.TestKit.TestKit
             new FetchDomainFailed(_lucerne, DomainKind.Forecast, PollFailureReason.RateLimited, "simulated"), ct);
 
         Assert.Equal(_time.GetUtcNow() + TimeSpan.FromMinutes(32), report.State.NextPollUtc);
+    }
+
+    [Fact(Timeout = 30_000)]
+    public async Task Rate_limits_count_as_consecutive_failures()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var worker = await StartedWorkerAsync(ct);
+        var rateLimited = new FetchDomainFailed(_lucerne, DomainKind.Forecast, PollFailureReason.RateLimited, "simulated");
+        await AnswerAllAsync(rateLimited, ct);
+        for (var i = 0; i < 2; i++)
+        {
+            worker.Tell(new TriggerLocationPoll(TargetId));
+            await AnswerAllAsync(rateLimited, ct);
+        }
+
+        var fourth = await FailOnceAsync(worker, ct);
+
+        Assert.Equal(_time.GetUtcNow() + TimeSpan.FromMinutes(8), fourth.State.NextPollUtc);
     }
 
     [Fact(Timeout = 30_000)]

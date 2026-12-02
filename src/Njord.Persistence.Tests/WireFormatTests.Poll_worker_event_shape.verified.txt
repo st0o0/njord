@@ -1,32 +1,27 @@
 ﻿{
   "Location": "lucerne",
   "Domains": [
-    0,
-    1
+    1,
+    2
   ],
-  "DomainIntervals": {
-    "0": "01:00:00",
-    "1": "01:00:00"
-  },
+  "DomainIntervals": [
+    {
+      "Domain": 1,
+      "Interval": "01:00:00"
+    },
+    {
+      "Domain": 2,
+      "Interval": "00:30:00"
+    }
+  ],
   "Utc": "2026-07-15T10:00:00+00:00",
   "Latitude": 47.05,
   "Longitude": 8.31
 }
 {
-  "Utc": "2026-07-15T10:00:00+00:00"
-}
-{
-  "Domain": 0,
-  "Outcome": 0,
-  "Hash": 42,
-  "Utc": "2026-07-15T10:00:00+00:00",
-  "Delay": null,
-  "ConsecutiveFailures": 0
-}
-{
   "Domain": 1,
   "Outcome": 1,
-  "Hash": null,
+  "Hash": 42,
   "Utc": "2026-07-15T10:00:00+00:00",
   "Delay": null,
   "ConsecutiveFailures": 0
@@ -36,7 +31,7 @@
   "Outcome": 2,
   "Hash": null,
   "Utc": "2026-07-15T10:00:00+00:00",
-  "Delay": "00:01:00",
+  "Delay": null,
   "ConsecutiveFailures": 0
 }
 {
@@ -44,6 +39,14 @@
   "Outcome": 3,
   "Hash": null,
   "Utc": "2026-07-15T10:00:00+00:00",
+  "Delay": "00:01:00",
+  "ConsecutiveFailures": 1
+}
+{
+  "Domain": 4,
+  "Outcome": 4,
+  "Hash": null,
+  "Utc": "2026-07-15T10:00:00+00:00",
   "Delay": "1.00:00:00",
-  "ConsecutiveFailures": 0
+  "ConsecutiveFailures": 2
 }

@@ -153,11 +153,11 @@ public sealed class SleepQualityScoreTests
 
     [Fact]
     public void HighPollenPresent_returns_true_when_birch_above_50() =>
-        Assert.True(SleepQualityScore.HighPollenPresent(new SleepQualityConfig(), new AirQualityPoint(DateTimeOffset.UtcNow, BirchPollen: 55.0)));
+        Assert.True(SleepQualityScore.HighPollenPresent(new SleepQualityConfig(), new AirQualityPoint(Now, BirchPollen: 55.0)));
 
     [Fact]
     public void HighPollenPresent_returns_false_when_below_50() =>
-        Assert.False(SleepQualityScore.HighPollenPresent(new SleepQualityConfig(), new AirQualityPoint(DateTimeOffset.UtcNow, BirchPollen: 40.0, GrassPollen: 30.0)));
+        Assert.False(SleepQualityScore.HighPollenPresent(new SleepQualityConfig(), new AirQualityPoint(Now, BirchPollen: 40.0, GrassPollen: 30.0)));
 
     [Fact]
     public void HighPollenPresent_returns_false_for_null() =>
@@ -167,7 +167,7 @@ public sealed class SleepQualityScoreTests
     public void Custom_hot_threshold_changes_penalty_boundary()
     {
         var cfg = new SleepQualityConfig { Enabled = true, HotThreshold = 28.0 };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 26.0, Humidity: 50.0);
+        var weather = new ForecastPoint(Now, Temperature: 26.0, Humidity: 50.0);
         Assert.Equal(85.0, SleepQualityScore.NightScore(cfg, weather, null));
     }
 
@@ -175,8 +175,8 @@ public sealed class SleepQualityScoreTests
     public void Custom_pollen_sensitive_penalty()
     {
         var cfg = new SleepQualityConfig { Enabled = true, PollenSensitive = true, PollenSensitivePenalty = 30.0 };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 18.0, Humidity: 50.0);
-        var air = new AirQualityPoint(DateTimeOffset.UtcNow, BirchPollen: 60.0);
+        var weather = new ForecastPoint(Now, Temperature: 18.0, Humidity: 50.0);
+        var air = new AirQualityPoint(Now, BirchPollen: 60.0);
         Assert.Equal(70.0, SleepQualityScore.NightScore(cfg, weather, air));
     }
 
@@ -184,7 +184,7 @@ public sealed class SleepQualityScoreTests
     public void NightScore_perfect_conditions_yield_100()
     {
         var cfg = new SleepQualityConfig { Enabled = true };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 18.0, Humidity: 50.0, WindGusts: 5.0, Cape: 0.0, Precipitation: 0.0);
+        var weather = new ForecastPoint(Now, Temperature: 18.0, Humidity: 50.0, WindGusts: 5.0, Cape: 0.0, Precipitation: 0.0);
         Assert.Equal(100.0, SleepQualityScore.NightScore(cfg, weather, null));
     }
 
@@ -192,7 +192,7 @@ public sealed class SleepQualityScoreTests
     public void NightScore_hot_night_deducts_30()
     {
         var cfg = new SleepQualityConfig { Enabled = true };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 26.0, Humidity: 50.0);
+        var weather = new ForecastPoint(Now, Temperature: 26.0, Humidity: 50.0);
         Assert.Equal(70.0, SleepQualityScore.NightScore(cfg, weather, null));
     }
 
@@ -200,7 +200,7 @@ public sealed class SleepQualityScoreTests
     public void NightScore_warm_night_deducts_15()
     {
         var cfg = new SleepQualityConfig { Enabled = true };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 23.0, Humidity: 50.0);
+        var weather = new ForecastPoint(Now, Temperature: 23.0, Humidity: 50.0);
         Assert.Equal(85.0, SleepQualityScore.NightScore(cfg, weather, null));
     }
 
@@ -208,7 +208,7 @@ public sealed class SleepQualityScoreTests
     public void NightScore_cold_night_deducts_10()
     {
         var cfg = new SleepQualityConfig { Enabled = true };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 3.0, Humidity: 50.0);
+        var weather = new ForecastPoint(Now, Temperature: 3.0, Humidity: 50.0);
         Assert.Equal(90.0, SleepQualityScore.NightScore(cfg, weather, null));
     }
 
@@ -216,8 +216,8 @@ public sealed class SleepQualityScoreTests
     public void NightScore_all_penalties_clamp_to_zero()
     {
         var cfg = new SleepQualityConfig { Enabled = true, PollenSensitive = true };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 26.0, Humidity: 85.0, WindGusts: 12.0, Cape: 1500.0, Precipitation: 1.0);
-        var air = new AirQualityPoint(DateTimeOffset.UtcNow, Pm25: 30.0, BirchPollen: 60.0);
+        var weather = new ForecastPoint(Now, Temperature: 26.0, Humidity: 85.0, WindGusts: 12.0, Cape: 1500.0, Precipitation: 1.0);
+        var air = new AirQualityPoint(Now, Pm25: 30.0, BirchPollen: 60.0);
         Assert.Equal(0.0, SleepQualityScore.NightScore(cfg, weather, air));
     }
 
@@ -225,7 +225,7 @@ public sealed class SleepQualityScoreTests
     public void VentilationScore_perfect_conditions_yield_100()
     {
         var cfg = new SleepQualityConfig { Enabled = true };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 20.0, Humidity: 50.0, WindGusts: 5.0, Precipitation: 0.0);
+        var weather = new ForecastPoint(Now, Temperature: 20.0, Humidity: 50.0, WindGusts: 5.0, Precipitation: 0.0);
         Assert.Equal(100.0, SleepQualityScore.VentilationScore(cfg, weather, null));
     }
 
@@ -233,7 +233,7 @@ public sealed class SleepQualityScoreTests
     public void VentilationScore_hot_deducts_30()
     {
         var cfg = new SleepQualityConfig { Enabled = true };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 26.0, Humidity: 50.0, WindGusts: 5.0, Precipitation: 0.0);
+        var weather = new ForecastPoint(Now, Temperature: 26.0, Humidity: 50.0, WindGusts: 5.0, Precipitation: 0.0);
         Assert.Equal(70.0, SleepQualityScore.VentilationScore(cfg, weather, null));
     }
 
@@ -241,7 +241,7 @@ public sealed class SleepQualityScoreTests
     public void VentilationScore_rain_deducts_30()
     {
         var cfg = new SleepQualityConfig { Enabled = true };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 20.0, Humidity: 50.0, WindGusts: 5.0, Precipitation: 0.5);
+        var weather = new ForecastPoint(Now, Temperature: 20.0, Humidity: 50.0, WindGusts: 5.0, Precipitation: 0.5);
         Assert.Equal(70.0, SleepQualityScore.VentilationScore(cfg, weather, null));
     }
 
@@ -249,8 +249,8 @@ public sealed class SleepQualityScoreTests
     public void VentilationScore_polluted_air_deducts_40()
     {
         var cfg = new SleepQualityConfig { Enabled = true };
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 20.0, Humidity: 50.0, WindGusts: 5.0, Precipitation: 0.0);
-        var air = new AirQualityPoint(DateTimeOffset.UtcNow, Pm25: 30.0);
+        var weather = new ForecastPoint(Now, Temperature: 20.0, Humidity: 50.0, WindGusts: 5.0, Precipitation: 0.0);
+        var air = new AirQualityPoint(Now, Pm25: 30.0);
         Assert.Equal(60.0, SleepQualityScore.VentilationScore(cfg, weather, air));
     }
 }

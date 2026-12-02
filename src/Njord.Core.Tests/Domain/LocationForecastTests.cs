@@ -19,7 +19,7 @@ public sealed class LocationForecastTests
     {
         var forecast = new LocationForecast(_lucerne);
 
-        Assert.All(Enum.GetValues<DomainKind>(), kind => Assert.Null(forecast.Get(kind)));
+        Assert.All(Enum.GetValues<DomainKind>().Where(v => v != DomainKind.Unknown), kind => Assert.Null(forecast.Get(kind)));
     }
 
     [Theory]
@@ -41,7 +41,7 @@ public sealed class LocationForecastTests
 
         Assert.Multiple(
             () => Assert.Same(data, updated.Get(kind)),
-            () => Assert.Single(Enum.GetValues<DomainKind>(), k => updated.Get(k) is not null));
+            () => Assert.Single(Enum.GetValues<DomainKind>().Where(v => v != DomainKind.Unknown), k => updated.Get(k) is not null));
     }
 
     [Fact]
@@ -72,6 +72,14 @@ public sealed class LocationForecastTests
     public void Should_throw_for_an_undefined_domain()
     {
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new LocationForecast(_lucerne).Get((DomainKind)99));
+
+        Assert.Equal("domain", ex.ParamName);
+    }
+
+    [Fact]
+    public void Getting_the_unknown_domain_throws()
+    {
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new LocationForecast(_lucerne).Get(DomainKind.Unknown));
 
         Assert.Equal("domain", ex.ParamName);
     }

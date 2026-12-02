@@ -21,10 +21,10 @@ public sealed class PollWorkerLifecycleTests : Akka.Hosting.TestKit.TestKit
     private static readonly PollTarget _target = new(_lucerne);
     private static readonly IReadOnlyList<DomainKind> _enabledDomains = [DomainKind.Forecast, DomainKind.AirQuality];
 
-    private static readonly Dictionary<int, TimeSpan> _intervals = new()
+    private static readonly Dictionary<DomainKind, TimeSpan> _intervals = new()
     {
-        [(int)DomainKind.Forecast] = _forecastInterval,
-        [(int)DomainKind.AirQuality] = _forecastInterval,
+        [DomainKind.Forecast] = _forecastInterval,
+        [DomainKind.AirQuality] = _forecastInterval,
     };
 
     private readonly FakeTimeProvider _time = new(TestTimeConstants.PipelineEpoch);
@@ -173,6 +173,48 @@ public sealed class PollWorkerLifecycleTests : Akka.Hosting.TestKit.TestKit
         var report = await ExpectReportAsync(PollWorkerOutcome.Planned, ct);
         Assert.Equal(Coordinates(_lucerne), Coordinates(report.Target.Location));
         await _gateway.ExpectNoMsgAsync(TimeSpan.FromMilliseconds(300), ct);
+    }
+
+    [Fact(Timeout = 30_000)]
+    public async Task A_restart_with_changed_intervals_applies_them_to_the_running_worker()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var worker = await StartedWorkerAsync(ct);
+        await AnswerAllAsync(Completed(1), ct);
+        var changed = new Dictionary<DomainKind, TimeSpan>
+        {
+            [DomainKind.Forecast] = TimeSpan.FromMinutes(30),
+            [DomainKind.AirQuality] = TimeSpan.FromMinutes(120),
+        };
+
+        worker.Tell(new StartPolling(_target, changed));
+
+        var report = await ExpectReportAsync(PollWorkerOutcome.Planned, ct);
+        var intervals = report.State.DomainStates!.OrderBy(d => d.Domain, StringComparer.Ordinal)
+            .Select(d => (d.Domain, d.IntervalSeconds)).ToList();
+        Assert.Equal([("airquality", (long?)7200), ("forecast", (long?)1800)], intervals);
+    }
+
+    [Fact(Timeout = 30_000)]
+    public async Task A_restart_with_changed_intervals_survives_a_recovery()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var worker = await StartedWorkerAsync(ct);
+        var changed = new Dictionary<DomainKind, TimeSpan>
+        {
+            [DomainKind.Forecast] = TimeSpan.FromMinutes(30),
+            [DomainKind.AirQuality] = TimeSpan.FromMinutes(120),
+        };
+        worker.Tell(new StartPolling(_target, changed));
+        await ExpectReportAsync(PollWorkerOutcome.Planned, ct);
+        await StopAsync(worker, ct);
+
+        CreateWorker();
+
+        var report = await ExpectReportAsync(PollWorkerOutcome.Planned, ct);
+        var intervals = report.State.DomainStates!.OrderBy(d => d.Domain, StringComparer.Ordinal)
+            .Select(d => (d.Domain, d.IntervalSeconds)).ToList();
+        Assert.Equal([("airquality", (long?)7200), ("forecast", (long?)1800)], intervals);
     }
 
     // --- Recovery ---
@@ -328,7 +370,7 @@ public sealed class PollWorkerLifecycleTests : Akka.Hosting.TestKit.TestKit
 
         var target = new PollTarget(new Location("test", 47.0, 8.3));
         var requirements = Options.Create(TestRequirements.For(DomainKind.Forecast));
-        var intervals = new Dictionary<int, TimeSpan> { [(int)DomainKind.Forecast] = TimeSpan.FromMinutes(60) };
+        var intervals = new Dictionary<DomainKind, TimeSpan> { [DomainKind.Forecast] = TimeSpan.FromMinutes(60) };
         var worker = Sys.ActorOf(
             Props.Create(() => new PollWorker(target.Id, _time, requirements)),
             "real-worker");

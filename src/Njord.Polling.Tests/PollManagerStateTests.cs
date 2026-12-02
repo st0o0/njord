@@ -17,9 +17,9 @@ public sealed class PollManagerStateTests
 
     private static readonly PollTarget _lucerne = new(new Location("lucerne", 0, 0));
 
-    private static readonly Dictionary<int, TimeSpan> _intervals = new()
+    private static readonly Dictionary<DomainKind, TimeSpan> _intervals = new()
     {
-        [(int)DomainKind.Forecast] = TimeSpan.FromMinutes(60),
+        [DomainKind.Forecast] = TimeSpan.FromMinutes(60),
     };
 
     private static PollManagerState InitialState() =>

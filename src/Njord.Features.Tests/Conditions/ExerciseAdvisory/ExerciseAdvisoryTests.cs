@@ -90,24 +90,24 @@ public sealed class ExerciseAdvisoryTests
     [Fact]
     public void Components_returns_null_without_pm25()
     {
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 20.0, Humidity: 50.0);
-        var air = new AirQualityPoint(DateTimeOffset.UtcNow, Ozone: 50.0);
+        var weather = new ForecastPoint(Now, Temperature: 20.0, Humidity: 50.0);
+        var air = new AirQualityPoint(Now, Ozone: 50.0);
         Assert.Null(Features.Conditions.ExerciseAdvisory.ExerciseAdvisory.Components(weather, air, _defaultConfig));
     }
 
     [Fact]
     public void Components_returns_null_without_temperature()
     {
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Humidity: 50.0);
-        var air = new AirQualityPoint(DateTimeOffset.UtcNow, Pm25: 5.0, Ozone: 50.0);
+        var weather = new ForecastPoint(Now, Humidity: 50.0);
+        var air = new AirQualityPoint(Now, Pm25: 5.0, Ozone: 50.0);
         Assert.Null(Features.Conditions.ExerciseAdvisory.ExerciseAdvisory.Components(weather, air, _defaultConfig));
     }
 
     [Fact]
     public void Components_computes_total_from_weighted_factors()
     {
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 15.0, Humidity: 50.0);
-        var air = new AirQualityPoint(DateTimeOffset.UtcNow, Pm25: 15.0, Ozone: 100.0);
+        var weather = new ForecastPoint(Now, Temperature: 15.0, Humidity: 50.0);
+        var air = new AirQualityPoint(Now, Pm25: 15.0, Ozone: 100.0);
         var hour = Features.Conditions.ExerciseAdvisory.ExerciseAdvisory.Components(weather, air, _defaultConfig);
         Assert.NotNull(hour);
         Assert.Equal(100.0, hour.Total, 1);
@@ -116,8 +116,8 @@ public sealed class ExerciseAdvisoryTests
     [Fact]
     public void Components_high_pm25_reduces_pm25_factor()
     {
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 15.0, Humidity: 50.0);
-        var air = new AirQualityPoint(DateTimeOffset.UtcNow, Pm25: 35.0, Ozone: 100.0);
+        var weather = new ForecastPoint(Now, Temperature: 15.0, Humidity: 50.0);
+        var air = new AirQualityPoint(Now, Pm25: 35.0, Ozone: 100.0);
         var hour = Features.Conditions.ExerciseAdvisory.ExerciseAdvisory.Components(weather, air, _defaultConfig);
         Assert.NotNull(hour);
         Assert.Equal(0.5, hour.Pm25, 2);
@@ -126,8 +126,8 @@ public sealed class ExerciseAdvisoryTests
     [Fact]
     public void Components_high_uv_reduces_uv_factor()
     {
-        var weather = new ForecastPoint(DateTimeOffset.UtcNow, Temperature: 15.0, Humidity: 50.0, UvIndex: 8.0);
-        var air = new AirQualityPoint(DateTimeOffset.UtcNow, Pm25: 15.0, Ozone: 100.0);
+        var weather = new ForecastPoint(Now, Temperature: 15.0, Humidity: 50.0, UvIndex: 8.0);
+        var air = new AirQualityPoint(Now, Pm25: 15.0, Ozone: 100.0);
         var hour = Features.Conditions.ExerciseAdvisory.ExerciseAdvisory.Components(weather, air, _defaultConfig);
         Assert.NotNull(hour);
         Assert.Equal(0.5, hour.Uv, 2);

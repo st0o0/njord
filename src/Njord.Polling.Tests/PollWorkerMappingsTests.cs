@@ -68,7 +68,7 @@ public sealed class PollWorkerMappingsTests
 
         var domainDto = dto.DomainStates[0];
         Assert.Multiple(
-            () => Assert.Equal((int)DomainKind.Forecast, domainDto.Domain),
+            () => Assert.Equal(PersistedDomainKind.Forecast, domainDto.Domain),
             () => Assert.Equal(3, domainDto.LastHash),
             () => Assert.Equal(PersistedPollPhase.Active, domainDto.Phase),
             () => Assert.Equal(TimeSpan.FromMinutes(60), domainDto.PollInterval));
@@ -89,7 +89,7 @@ public sealed class PollWorkerMappingsTests
     public void A_started_state_keeps_the_coordinates_through_the_persistence_roundtrip()
     {
         var state = PollWorkerState.Empty.Apply(
-            new PollingStarted("lucerne", [(int)DomainKind.Forecast],
+            new PollingStarted("lucerne", [PersistedDomainKind.Forecast],
                 IntervalsFor((DomainKind.Forecast, TimeSpan.FromMinutes(60))), T0, 47.05, 8.31));
 
         var dto = state.GetPersistenceState();
@@ -120,11 +120,38 @@ public sealed class PollWorkerMappingsTests
     public void A_domain_without_a_persisted_interval_uses_the_default()
     {
         var dto = new PersistedPollWorkerState("lucerne", true,
-            [new PersistedDomainState((int)DomainKind.Marine, 7)]);
+            [new PersistedDomainState(PersistedDomainKind.Marine, 7, PersistedPollPhase.Active)]);
 
         var state = dto.FromPersistence();
 
         Assert.Equal(DomainDefaults.PollInterval(DomainKind.Marine), state.GetDomain(DomainKind.Marine).PollInterval);
+    }
+
+    [Fact]
+    public void A_persisted_interval_is_kept_instead_of_the_default()
+    {
+        var persisted = TimeSpan.FromHours(7);
+        var dto = new PersistedPollWorkerState("lucerne", true,
+            [new PersistedDomainState(PersistedDomainKind.Marine, 7, PersistedPollPhase.Active, null, null, 0, persisted)]);
+
+        var state = dto.FromPersistence();
+
+        Assert.Equal(persisted, state.GetDomain(DomainKind.Marine).PollInterval);
+    }
+
+    [Fact]
+    public void Enabled_domains_missing_from_the_snapshot_start_empty_with_their_default_interval()
+    {
+        var dto = new PersistedPollWorkerState("lucerne", true,
+            [new PersistedDomainState(PersistedDomainKind.Marine, 7, PersistedPollPhase.Active)]);
+
+        var state = dto.FromPersistence([DomainKind.Marine, DomainKind.Flood]);
+
+        Assert.Multiple(
+            () => Assert.Equal(2, state.Domains.Count),
+            () => Assert.Equal(7, state.GetDomain(DomainKind.Marine).LastHash),
+            () => Assert.Equal(DomainPollState.Empty(DomainKind.Flood, DomainDefaults.PollInterval(DomainKind.Flood)),
+                state.GetDomain(DomainKind.Flood)));
     }
 
     [Fact]
@@ -160,7 +187,7 @@ public sealed class PollWorkerMappingsTests
     [Fact]
     public void Every_poll_phase_member_has_a_persisted_counterpart()
     {
-        var phases = Enum.GetValues<PollPhase>();
+        var phases = Enum.GetValues<PollPhase>().Where(v => v != PollPhase.Unknown).ToArray();
 
         Assert.Equal(phases, phases.Select(p => p.ToPersistence().ToDomain()));
     }
@@ -182,8 +209,18 @@ public sealed class PollWorkerMappingsTests
     }
 
     [Fact]
-    public void Legacy_steady_phase_maps_to_active()
+    public void The_unknown_persisted_poll_phase_throws()
     {
-        Assert.Equal(PollPhase.Active, ((PersistedPollPhase)1).ToDomain());
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => PersistedPollPhase.Unknown.ToDomain());
+
+        Assert.Equal("phase", ex.ParamName);
+    }
+
+    [Fact]
+    public void The_unknown_poll_phase_throws()
+    {
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => PollPhase.Unknown.ToPersistence());
+
+        Assert.Equal("phase", ex.ParamName);
     }
 }

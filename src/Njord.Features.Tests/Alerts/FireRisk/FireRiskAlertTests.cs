@@ -198,8 +198,12 @@ public sealed class FireRiskAlertTests
             SoilMoisture0To1Cm = null,
             Precipitation = 0.0,
         });
-        var result = Run(weather);
-        Assert.NotNull(result);
+        var alert = Assert.IsType<FireRiskAlertResult>(Run(weather), exactMatch: false);
+
+        // weather 1.0; soil factor falls back to 0.5, dry factor 1.0: 1.0 * (0.5 + 0.5 * 0.7 + 1.0 * 0.3)
+        Assert.Multiple(
+            () => Assert.Equal(AlertSeverity.Red, alert.Severity),
+            () => Assert.Equal(1.15, alert.RiskScore));
     }
 
     [Fact]
@@ -312,11 +316,13 @@ public sealed class FireRiskAlertTests
             SoilMoisture0To1Cm = 0.20,
             Precipitation = 3.0,
         });
-        var result = Run(weather);
-        if (result is not null)
-        {
-            Assert.IsType<FireRiskAlertResult>(result, exactMatch: false);
-        }
+        var alert = Assert.IsType<FireRiskAlertResult>(Run(weather), exactMatch: false);
+
+        // weather 0.2 * 0.4 + 0.4 + (3.0 - 2.8) / 2.8 * 0.2 = 0.4943; soil and dry factors are 0: * 0.5 = 0.2471
+        Assert.Multiple(
+            () => Assert.Equal(AlertSeverity.Yellow, alert.Severity),
+            () => Assert.Equal(0.2, alert.Threshold),
+            () => Assert.Equal(0.25, alert.RiskScore));
     }
 
     [Fact]
@@ -324,15 +330,19 @@ public sealed class FireRiskAlertTests
     {
         var weather = Day((hour, p) => p with
         {
-            Temperature = 35.0,
+            Temperature = hour < 12 ? 35.0 : 5.0,
             Humidity = 20.0,
             WindSpeed = 6.0,
             SoilMoisture0To1Cm = 0.05,
             Precipitation = 0.0,
             IsDay = hour < 12 ? 1.0 : 0.0,
         });
-        var result = Run(weather);
-        Assert.NotNull(result);
+        var alert = Assert.IsType<FireRiskAlertResult>(Run(weather), exactMatch: false);
+
+        // the cold night hours would halve the weather score if they were scored: 1.0 * (0.5 + 0.7 + 0.3)
+        Assert.Multiple(
+            () => Assert.Equal(AlertSeverity.Red, alert.Severity),
+            () => Assert.Equal(1.5, alert.RiskScore));
     }
 
     [Fact]

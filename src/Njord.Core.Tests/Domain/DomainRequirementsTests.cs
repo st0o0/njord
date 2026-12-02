@@ -82,7 +82,7 @@ public sealed class DomainRequirementsTests
     {
         var none = new DomainRequirements();
 
-        Assert.All(Enum.GetValues<DomainKind>(), domain => Assert.False(none.Requires(domain)));
+        Assert.All(Enum.GetValues<DomainKind>().Where(v => v != DomainKind.Unknown), domain => Assert.False(none.Requires(domain)));
     }
 
     [Theory]
@@ -101,7 +101,7 @@ public sealed class DomainRequirementsTests
         Assert.Multiple(
             () => Assert.True(requirements.Requires(domain)),
             () => Assert.All(
-                Enum.GetValues<DomainKind>().Where(d => d != domain),
+                Enum.GetValues<DomainKind>().Where(d => d != domain && d != DomainKind.Unknown),
                 other => Assert.False(requirements.Requires(other))));
     }
 

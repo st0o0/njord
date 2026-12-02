@@ -8,33 +8,17 @@ public sealed class PollWorkerRoundtripTests
 
     public static TheoryData<object> Events() =>
     [
-        new PollingStarted("lucerne", [(int)0, (int)1],
-            new Dictionary<int, TimeSpan> { [0] = TimeSpan.FromMinutes(60), [1] = TimeSpan.FromMinutes(60) },
-            _utc, 47.05, 8.31),
-        new PollingStopped(_utc),
-        new DomainPolled(0, PersistedDomainPollOutcome.Changed, 42, _utc, null),
-        new DomainPolled(1, PersistedDomainPollOutcome.Unchanged, null, _utc, null),
-        new DomainPolled(2, PersistedDomainPollOutcome.Failed, null, _utc, TimeSpan.FromMinutes(1)),
-        new DomainPolled(3, PersistedDomainPollOutcome.NoData, null, _utc, TimeSpan.FromHours(24)),
-    ];
-
-    [Fact]
-    public void Populated_worker_state_roundtrip()
-    {
-        var state = new PersistedPollWorkerState(
-            "lucerne", true,
+        new PollingStarted("lucerne", [PersistedDomainKind.Forecast, PersistedDomainKind.AirQuality],
             [
-                new(0, 7, PersistedPollPhase.Active, _utc.AddHours(-6), _utc.AddHours(6), 0, TimeSpan.FromMinutes(60)),
-                new(1, null),
+                new PersistedDomainInterval(PersistedDomainKind.Forecast, TimeSpan.FromMinutes(60)),
+                new PersistedDomainInterval(PersistedDomainKind.AirQuality, TimeSpan.FromMinutes(30)),
             ],
-            47.05, 8.31);
-
-        var recovered = PersistenceRoundtripHelper.Roundtrip(state);
-
-        Assert.Multiple(
-            () => Assert.Equal(state with { DomainStates = null }, recovered with { DomainStates = null }),
-            () => Assert.Equal(state.DomainStates, recovered.DomainStates));
-    }
+            _utc, 47.05, 8.31),
+        new DomainPolled(PersistedDomainKind.Forecast, PersistedDomainPollOutcome.Changed, 42, _utc, null),
+        new DomainPolled(PersistedDomainKind.AirQuality, PersistedDomainPollOutcome.Unchanged, null, _utc, null),
+        new DomainPolled(PersistedDomainKind.Flood, PersistedDomainPollOutcome.Failed, null, _utc, TimeSpan.FromMinutes(1), 1),
+        new DomainPolled(PersistedDomainKind.Marine, PersistedDomainPollOutcome.NoData, null, _utc, TimeSpan.FromHours(24), 2),
+    ];
 
     [Fact]
     public void Suspended_domain_state_roundtrip()
@@ -42,7 +26,7 @@ public sealed class PollWorkerRoundtripTests
         var state = new PersistedPollWorkerState(
             "barcelona", true,
             [
-                new(4, null, PersistedPollPhase.Suspended, null, _utc.AddHours(24)),
+                new(PersistedDomainKind.Seasonal, null, PersistedPollPhase.Suspended, null, _utc.AddHours(24)),
             ],
             41.39, 2.17);
 
@@ -59,6 +43,24 @@ public sealed class PollWorkerRoundtripTests
         var empty = new PersistedPollWorkerState(null, false, null);
 
         Assert.Equal(empty, PersistenceRoundtripHelper.Roundtrip(empty));
+    }
+
+    [Fact]
+    public void Populated_worker_state_roundtrip()
+    {
+        var state = new PersistedPollWorkerState(
+            "lucerne", true,
+            [
+                new(PersistedDomainKind.Forecast, 7, PersistedPollPhase.Active, _utc.AddHours(-6), _utc.AddHours(6), 0, TimeSpan.FromMinutes(60)),
+                new(PersistedDomainKind.Ensemble, null, PersistedPollPhase.Suspended, null, _utc.AddHours(24), 3),
+            ],
+            47.05, 8.31);
+
+        var recovered = PersistenceRoundtripHelper.Roundtrip(state);
+
+        Assert.Multiple(
+            () => Assert.Equal(state with { DomainStates = null }, recovered with { DomainStates = null }),
+            () => Assert.Equal(state.DomainStates, recovered.DomainStates));
     }
 
     [Theory]
@@ -83,5 +85,13 @@ public sealed class PollWorkerRoundtripTests
         {
             Assert.Equal(evt, recovered);
         }
+    }
+
+    [Fact]
+    public void Polling_stopped_roundtrip()
+    {
+        var stopped = new PollingStopped(_utc);
+
+        Assert.Equal(stopped, PersistenceRoundtripHelper.Roundtrip(stopped));
     }
 }

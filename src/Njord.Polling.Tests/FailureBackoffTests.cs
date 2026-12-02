@@ -29,4 +29,14 @@ public sealed class FailureBackoffTests
     [Fact]
     public void A_rate_limit_keeps_the_longer_backoff() =>
         Assert.Equal(TimeSpan.FromMinutes(16), FailureBackoff.RateLimited(5, _hour));
+
+    [Fact]
+    public void A_rate_limit_with_a_backoff_exactly_at_the_minimum_waits_that_minimum() =>
+        Assert.Equal(PollWorkerState.RateLimitMinDelay,
+            FailureBackoff.RateLimited(10, PollWorkerState.RateLimitMinDelay));
+
+    [Fact]
+    public void A_rate_limit_with_a_backoff_just_above_the_minimum_keeps_the_backoff() =>
+        Assert.Equal(PollWorkerState.RateLimitMinDelay + TimeSpan.FromSeconds(1),
+            FailureBackoff.RateLimited(10, PollWorkerState.RateLimitMinDelay + TimeSpan.FromSeconds(1)));
 }

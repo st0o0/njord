@@ -117,4 +117,8 @@ public sealed class StatusMappingTests
 
         Assert.Empty(status.DomainStates);
     }
+
+    [Fact]
+    public void The_unknown_poll_phase_is_rejected() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => PollPhase.Unknown.ToProto());
 }

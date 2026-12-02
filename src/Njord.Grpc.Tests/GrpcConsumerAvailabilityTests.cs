@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Njord.Core;
 using Njord.Core.Configuration;
+using Njord.Grpc.Configuration;
 using Njord.Tests.Shared;
 
 namespace Njord.Grpc.Tests;
@@ -82,7 +83,7 @@ public sealed class GrpcConsumerAvailabilityTests : Akka.Hosting.TestKit.TestKit
             [new EntityTestRule("Heat")],
             Options.Create(new NjordOptions { ResolvedLocations = [_vienna] }),
             Options.Create(new ActiveModels()));
-        var consumer = Sys.ActorOf(Props.Create(() => new GrpcConsumer(registry, _time)), $"grpc-consumer-{Guid.NewGuid():N}");
+        var consumer = Sys.ActorOf(Props.Create(() => new GrpcConsumer(registry, _time, Options.Create(new GrpcOptions()))), $"grpc-consumer-{Guid.NewGuid():N}");
         var pipeline = (await ready.Task.WaitAsync(TimeSpan.FromSeconds(15), ct)).Queue;
 
         await pipeline.OfferAsync(EnrichmentEvents.Alerts(_vienna, _time.GetUtcNow()), ct);

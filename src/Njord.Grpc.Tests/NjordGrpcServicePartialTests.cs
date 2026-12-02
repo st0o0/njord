@@ -2,6 +2,7 @@ using Akka.Actor;
 using Akka.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using Njord.Core;
 using Njord.Core.Configuration;
 using Njord.Messages.Budget;
@@ -56,7 +57,7 @@ public sealed class NjordGrpcServicePartialTests : Akka.Hosting.TestKit.TestKit
             rules,
             Options.Create(new NjordOptions { ResolvedLocations = [_vienna] }),
             Options.Create(new ActiveModels()));
-        return new NjordGrpcService(ActorRegistry, Sys, registry, TimeProvider.System,
+        return new NjordGrpcService(ActorRegistry, Sys, registry, new FakeTimeProvider(TestTimeConstants.BudgetEpoch),
             TestServiceInfo.Opts(AppSettingsDefaults.Options<PollingOptions>()), rules, NullLogger<NjordGrpcService>.Instance);
     }
 

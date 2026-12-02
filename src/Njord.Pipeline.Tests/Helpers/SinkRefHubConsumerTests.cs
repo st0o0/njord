@@ -39,7 +39,7 @@ public sealed class SinkRefHubConsumerTests : Akka.Hosting.TestKit.TestKit
 
         broadcastHubSource
             .Ask<string>(blackhole, TimeSpan.FromSeconds(5))
-            .ResumeOnError()
+            .ResumeOnError(Sys.Log)
             .To(Sink.Ignore<string>())
             .Run(Mat);
 
