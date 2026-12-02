@@ -42,6 +42,10 @@ Replace the location name and coordinates with your own. Right-click a spot on G
 
 The `/app/data` volume stores a SQLite journal with each PollWorker's learned schedule and API usage counters. Keep it mounted so state survives restarts.
 
+::: warning Breaking change: reset the data volume
+This release changes the stored format of the journal and snapshots. Data written by earlier versions cannot be read, so remove the existing volume (for example `docker compose down -v`) before upgrading; njord then starts with a fresh schedule.
+:::
+
 ## Multiple locations
 
 Add more locations by incrementing the index:

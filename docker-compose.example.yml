@@ -66,6 +66,9 @@ services:
       ## For PostgreSQL (ConnectionString present = PostgreSQL, absent = SQLite):
       #- Njord__Persistence__ConnectionString=Host=db;Database=njord;Username=njord;Password=secret
 
+      # ── gRPC (Home Assistant stream) ──────────────────────────
+      #- Njord__Grpc__KeepAliveInterval=00:00:30 # keep-alive on idle entity streams; must stay below the 90 s stream idle timeout
+
       # ── Budget (self-throttle below Open-Meteo free tier) ─────
       #- Njord__Polling__BudgetOverride__RequestsPerMonth=300000
       #- Njord__Polling__BudgetOverride__RequestsPerMinute=600

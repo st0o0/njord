@@ -16,35 +16,13 @@ All code, specs, docs, and communication in English.
 
 ### Project skills (njord-specific)
 
-- `njord-enrichment-feature` - **Load before adding/changing an enrichment.**
-  `FeatureRule<TInput>`, `FeatureDescriptor` (incl. `EntityMetadata` for entity definition),
-  `<Name>Config`, registration, result/contract, Config Builder.
-- `njord-actor-spec` - **Load before writing actor or persistence-record
-  tests.** `Akka.Hosting.TestKit.TestKit`, in-memory persistence, `FakeTimeProvider`, Verify.
 - `e2e-test` - Full-stack check (njord + ha-njord + Home Assistant) via Docker Compose.
 
-### Akka.NET skills - when to load
+### Akka.NET conventions
 
-**Always load the relevant skill before writing Akka code.** Requires the `akka-skills`
-plugin, which is not installed on every machine; the routes do not resolve without it.
-
-| Task | Load these skills |
-|------|-------------------|
-| New actor (any type) | `akka-skills:actor-state` |
-| Actor with persistence | + `akka-skills:persistence` |
-| Sharded entity / Singleton | + `akka-skills:cluster-hosting` |
-| Actor with timers, PipeTo, DeathWatch | + `akka-skills:advanced-patterns` |
-| Become/Unbecome state machine | + `akka-skills:become-state-machines` |
-| Akka.Streams pipeline, hubs, StreamRefs | + `akka-skills:streams` |
-| Supervision / BackoffOnFailure | + `akka-skills:supervision` |
-| Actor pools / routing | + `akka-skills:actor-pools` |
-| New message / command / query | `akka-skills:messages` (Pattern A: `Njord.Messages`) |
-| Persistence records / events | `akka-skills:persistence` |
-| Persistence infrastructure setup | `akka-skills:persistence-setup` |
-| Actor tests | `njord-actor-spec` + `akka-skills:testing` |
-| Terp setups (ISetup, SetupChain, ActorSystemSetup, IActorRegistration) | `akka-skills:setup-container` |
-| Logging in actors | `akka-skills:logging` |
-| Solution structure questions | `akka-skills:project-structure` |
+The Anvil pages for actor design, state, messaging, persistence, streams, supervision and cluster are binding
+(see AGENTS.md, Conventions reference). If the `anvil` Claude Code plugin is installed it hands the page over on the first edit per
+topic; otherwise read it yourself. Njord overrides are in AGENTS.md, section Akka.
 
 ### Plugin skills
 

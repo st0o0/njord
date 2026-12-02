@@ -1,0 +1,8 @@
+{
+  "sources": [
+    { "name": "anvil", "url": "https://anvil.st0o0.net" },
+    { "name": "terp", "url": "https://terp.noneedconcept.org" },
+    { "name": "akka", "url": "https://getakka.net", "kind": "docfx", "markdown": "https://raw.githubusercontent.com/akkadotnet/akka.net/dev/docs" },
+    { "name": "dotnet", "url": "https://learn.microsoft.com/en-us/dotnet", "kind": "negotiated", "index": "https://learn.microsoft.com/en-us/dotnet/fundamentals/toc.json" }
+  ]
+}

@@ -65,4 +65,4 @@ State is never sent raw. Callers get message records; `SaveSnapshot` gets `Persi
 
 ## Persistence
 
-Persistent actors write events to the Akka.Persistence journal (SQLite by default, PostgreSQL optional). Records live in `Njord.Persistence` (extend-only, positional records, `DateTimeOffset`/`TimeSpan`). Snapshot when `LastSequenceNr % SnapshotInterval == 0`; after `SaveSnapshotSuccess`: `DeleteMessages(seqNr)` + `DeleteSnapshots(seqNr - 1)`.
+Persistent actors write events to the Akka.Persistence journal (SQLite by default, PostgreSQL optional). Records live in `Njord.Persistence` (extend-only, positional records, `DateTimeOffset`/`TimeSpan`). Snapshot when `LastSequenceNr % SnapshotInterval == 0`; after `SaveSnapshotSuccess`: `DeleteMessages(seqNr)` + `DeleteSnapshots(seqNr - 1)`. Persistence enums start with `Unknown = 0` and have pinned explicit numbers; a stored `Unknown` is rejected on recovery.

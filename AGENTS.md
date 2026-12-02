@@ -9,8 +9,60 @@ over gRPC (the ha-njord integration).
 
 ## Conventions reference
 
-Base .NET and Akka.NET conventions: https://anvil.st0o0.net/llms-full.txt
+Anvil (https://anvil.st0o0.net) is binding for all C# in this repository. It is a requirement, not background reading.
+
+- Index of pages: https://anvil.st0o0.net/llms.txt (full text: https://anvil.st0o0.net/llms-full.txt)
+- Look conventions and library docs up with the `snotra` MCP tools (`search_docs`, `read_page`, `list_pages`) before fetching URLs; the sources are listed in `.snotra.json`.
+- Read the matching Anvil page before writing or changing code in an area. If the `anvil` Claude Code plugin is installed it hands the page over on the first edit per topic; otherwise read it yourself.
+- When delegating C# work to a subagent, state in the prompt that Anvil is binding.
+- Terp / Terp.Akka are the foundation library: use them before hand-rolling hosting, actor registration, actor lookup or backoff. Rules: https://anvil.st0o0.net/terp/usage, API index: https://terp.noneedconcept.org/llms.txt
+
 Below are Njord-specific extensions and overrides. When a rule here conflicts with Anvil, this file wins.
+
+## Hard rules
+
+These rules are binding and repeat the most-violated parts of Anvil. They are not the whole of Anvil: read the matching page (snotra `read_page`) before working in an area.
+
+### Always
+
+- Every new enum starts with `Unknown = 0`; every member of a persistence enum has an explicit `int` value that is never changed, reused or reordered.
+- Convert between enum types only with an exhaustive `switch` expression whose `_ => throw new ArgumentOutOfRangeException(...)` arm covers `Unknown`; never `(Target)(int)source`. Exception: the `ApiVariableNames` lookup in `Njord.OpenMeteo` (see C# section below).
+- Never use `string` for a value from a known finite set and never call `.ToString()` on an enum in a response.
+- Never modify `.editorconfig` (no custom style or naming rules, no severity changes), add `<NoWarn>` or `#pragma warning disable`; fix the code. The build stays at 0 warnings; run `dotnet format` after editing `.cs` files.
+- Add and remove packages only with `dotnet add package` / `dotnet remove package`, never by editing `.csproj` or `Directory.Packages.props` by hand.
+- No `async void`, `.Result` or `.Wait()`; pass a `CancellationToken` through wherever the signature allows one; inject `TimeProvider`, never read `DateTime.Now` / `DateTime.UtcNow`.
+- Tests assert the exact value (never only "not null" or "did not throw"), never use `Thread.Sleep` / `Task.Delay`, and pass `TestContext.Current.CancellationToken`.
+
+Details: `/csharp/coding-standards/`, `/csharp/async-patterns/`, `/csharp/type-design/`, `/csharp/enum-conventions/`, `/testing/philosophy/`, `/testing/assertions/`, `/getting-started/project-scaffolding/`.
+
+### Akka.NET
+
+- Domain state lives in its own `<Actor>State.cs` (never as fields on the actor, never nested), changed only through `Apply(...)`; never send the state object to callers. Njord state is an immutable record (see Akka section below).
+- Never pass `IActorRef` as a constructor parameter; resolve actors with `Context.GetActor<TMarker>()` / `TryGetActor<TMarker>()`, and create actors with DI dependencies via `resolver.Props<T>()` in production code (tests: see Tests section below).
+- Use `PipeTo(Self, success:, failure:)` with a project-owned `XxxFailed(Exception Cause)` record; never `ContinueWith`.
+- Akka.Streams: check the built-in stages first (for asking an actor the `.Ask<T>(actor, timeout)` stage); write a custom `GraphStage` or `SelectAsync` + `actor.Ask` only when no built-in stage does the job.
+- Akka.Streams: stage lambdas use only their parameters and injected services; never close over actor fields, `Context`, `Sender` or other mutable state. A stream continues after a failing element only via Terp's `.ResumeOnError(log)`; never a silent resume strategy.
+- Persistence: snapshot only `_state.GetPersistenceState()` at an interval (`LastSequenceNr % SnapshotInterval == 0`), never unconditionally; persistence DTOs are extend-only records. Never call `Persist`/`PersistAll` inside a `DeferAsync` callback: the events are written, but commands are no longer stashed and the actor stops processing commands afterwards.
+- A backoff supervisor is optional; if a persistent actor is wrapped, use `BackoffOnStop`, never `BackoffOnFailure`; shard and region entities are never wrapped.
+- Actors log with `ILoggingAdapter` (`Context.GetLogger()`), never `ILogger`; test actors with `TestProbe`s and never mock actors.
+
+Details: `/akka/actor-design/`, `/akka/state-management/`, `/akka/messaging/`, `/akka/persistence/`, `/akka/streams/`, `/akka/supervision/`, `/akka/cluster/`, `/testing/actor-testing/`, `/observability/logging/`.
+
+### API
+
+- Options: `AddOptions<T>().Bind(section).ValidateOnStart()` with a dedicated `IValidateOptions<T>` class, not an inline `.Validate(...)` lambda; never register `new MyOptions(...)` as a singleton.
+
+Details: `/api/minimal-api/`, `/api/models-and-mapping/`, `/config/options-pattern/`, `/config/dependency-injection/`.
+
+### Terp
+
+- Use Terp before hand-rolling hosting, actor registration, actor lookup or backoff; check `https://terp.noneedconcept.org/llms.txt` before adding a helper.
+- Configure the host with one `XxxSetup : ISetup<TTarget>` per concern, listed explicitly via `builder.Setups().Add<T>()` / `app.Setups().Add<T>()`; no registrations dumped in `Program.cs`.
+- One actor system per host: a single class deriving from `ActorSystemSetup`; libraries declare actors with `IActorRegistration` (`services.AddActorRegistration<T>()`), applied with `builder.ApplyRegistrations(serviceProvider)` in `BuildSystem`.
+- Find actors with `Context.GetActor<TMarker>()`, create them with `ResolveActor<T>()` / `Context.ResolveChildActor<T>(name)`; for per-entity actors use `WithEntityRegion<TKey>` with `IWithEntityId`, not a custom child-per-entity parent.
+- Servus and Servus.Akka are retired: never add them to a project.
+
+Details: `/terp/usage/`.
 
 ## Solution structure
 
@@ -139,7 +191,7 @@ SINGLETONS (Cluster Singleton)
 │  └─ GatewayBudgetGate -> typed clients: Forecast, Ensemble, AirQuality, Flood, Marine, Seasonal
 ├─ ForecastPipeline (non-persistent, BackoffOnFailure)             [Pipeline]
 │  └─ MergeHub<DomainDataReceived> -> FeatureEngine -> IFeatureRule[] -> BroadcastHub<PipelineEvent>
-├─ BudgetTracker (persistent, BackoffOnFailure)                    [Budget]
+├─ BudgetTracker (persistent, BackoffOnStop)                       [Budget]
 └─ GrpcConsumer (SourceRef consumer, BackoffOnFailure, entity stream + availability)  [Grpc]
 
 SHARD REGIONS (Sharded Entity)
@@ -211,7 +263,8 @@ dotnet build Njord.slnx
 dotnet format Njord.slnx --verify-no-changes
 ```
 
-Tests are xUnit v3 on Microsoft.Testing.Platform - `dotnet run`, **not** `dotnet test`:
+Tests are xUnit v3 on Microsoft.Testing.Platform. Run the whole solution with
+`dotnet test --solution Njord.slnx` from `src/`; run a single test project with `dotnet run --project <path>`:
 
 ```powershell
 dotnet run --project Njord.Core.Tests/Njord.Core.Tests.csproj
@@ -229,7 +282,7 @@ done
 
 After any change run ALL test projects. Fix stale AGENTS.md/CLAUDE.md content as soon as you notice it.
 
-Run the service from `src/Njord/` (`dotnet run`). Layers: `appsettings.json` (logging, Kestrel only),
+Run the service with Docker Compose from the repo root (`docker compose -f docker-compose.dev.yml up -d --build`), never with `dotnet run`. Layers: `appsettings.json` (logging, Kestrel only),
 `appsettings.Development.json`, environment variables (`Njord__Persistence__DataPath`), `appsettings.Example.json`
 (template), `docker-compose.example.yml` (repo root).
 
@@ -296,7 +349,7 @@ Njord-specific patterns and overrides below. Rules apply to production code.
   past-tense events (`DomainPolled`), `Persisted<Name>State` snapshots, new members nullable or defaulted,
   closed sets as `Persisted*` enums with explicit values.
   State <-> record mapping in `<Owner>PersistenceMappingExtensions`, state -> contract in
-  `<Owner>MessageMappingExtensions`. After `SaveSnapshotSuccess`: `DeleteMessages(seqNr)` +
+  `<Owner>MessageMappingExtensions`. Every enum starts with `Unknown = 0` (`[Flags]` enums with `None = 0`); persistence enums also have explicit `int` values that are never changed, reordered or reused, pinned in `WireFormatTests` (the Akka.NET Newtonsoft serializer stores `$type` names and numbers, and omits default values, so an absent enum property reads as `Unknown`). A stored `Unknown` is rejected by the `ToDomain` switches, never mapped to a real member. `PollingStarted.DomainIntervals` is a list of `PersistedDomainInterval(Domain, Interval)` entries, not a dictionary. The stored format changed in the release that introduced `Unknown = 0` in the persistence enums: journals and snapshots written by earlier versions cannot be read (recovery throws on the stored `Unknown`), so the data directory must be reset when upgrading. After `SaveSnapshotSuccess`: `DeleteMessages(seqNr)` +
   `DeleteSnapshots(seqNr - 1)`.
 - **Health checks ask the actors** (`PipelineHealthCheck` -> `PollManager`, `BudgetHealthCheck` ->
   `BudgetTracker`) with a 3 s timeout, degrade when the actor is missing or silent, and keep the
@@ -319,7 +372,7 @@ Base assertion and test philosophy rules: see Anvil Testing conventions. Njord-s
 - Retry-backoff tests pass a short `BackoffPolicy`.
 - `FakeTimeProvider` or a fixed timestamp, never `DateTime.UtcNow`.
 - NSubstitute only for plain interfaces (never actors, use probes): `Received(1)` with `Arg.Is`.
-- No `!.` except `JsonNode` indexers. Pass `TestContext.Current.CancellationToken` (xUnit1069 is an error).
+- No `!.` except `JsonNode` indexers. Pass `TestContext.Current.CancellationToken` (xUnit1051 is an error).
 - No data-only, constructor, property or DI-wiring tests.
 - `Njord.IntegrationTests` use a fixture with probes. `Njord.Tests.Shared` stays small
   (options monitor, builders, fakes). Verify snapshots only for persistence records.
@@ -339,7 +392,7 @@ Base metrics pattern (one meter per domain, naming, tags): see Anvil Observabili
 One `sealed` class per concern implementing `IConfigSection` (`static abstract SectionName`), registered with
 `AddNjordOptions<T>()` (`BindConfiguration(T.SectionName).ValidateOnStart()`) or `AddNjordOptions<T, TValidator>()`
 when it has cross-field rules (`IValidateOptions<T>`). Options live with their owner (Polling/Health
-in `Njord.Core`, Forecast/Ensemble/Flood/AirQuality/Marine/Seasonal/Solar in `Njord.OpenMeteo`, `PollingOptionsValidator`
+in `Njord.Core`, Forecast/Ensemble/Flood/AirQuality/Marine/Seasonal/Solar in `Njord.OpenMeteo`, `GrpcOptions` in `Njord.Grpc`, `PollingOptionsValidator`
 and `BudgetGuard` in `Njord.Polling`, `PersistenceOptions` in `Njord.Core`, feature options in each `<Name>Config`).
 Defaults are property initializers. Naming: `private const string SectionName` + explicit interface implementation.
 
@@ -363,6 +416,7 @@ interface. Manual `PostConfigure` is reserved for derived values (`PollingOption
 | `Njord:Flood` | `FloodOptions` | `ForecastDays` (92, 1..210), `IncludeEnsemble` (false) |
 | `Njord:Features:<Name>` | `<Name>Config` | `Enabled` (default from the descriptor) plus the feature's options |
 | `Njord:Polling` | `PollingOptions` | `PollInterval` (60 min, global floor), `Domains` (per-domain interval overrides), `BudgetOverride`, `Budget` (derived, default `OpenMeteoFreeTier`) |
+| `Njord:Grpc` | `GrpcOptions` | `KeepAliveInterval` (30 s, positive and below the 90 s stream idle timeout); keep-alive for idle entity streams |
 | `Njord:Persistence` | `PersistenceOptions` | `ConnectionString` (set = PostgreSQL, absent = SQLite), `DataPath` |
 | `Njord:Health` | `HealthOptions` | poll overdue/stalled factors, budget degraded % |
 

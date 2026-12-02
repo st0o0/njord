@@ -57,7 +57,3 @@ The `Suspended` phase and the `NoData` outcome SHALL be persisted so that a reco
 - **WHEN** a poll worker recovers and a domain was persisted as `Suspended` with a `NextPollAt` 20 hours in the future
 - **THEN** the domain SHALL remain `Suspended`
 - **AND** the next poll SHALL fire at the persisted time (not immediately)
-
-#### Scenario: Old records with Discovery or Steady phase
-- **WHEN** a poll worker recovers a domain state record with the legacy Discovery or Steady phase
-- **THEN** the domain SHALL recover as Active

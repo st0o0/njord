@@ -51,6 +51,7 @@ A minimal setup for Lucerne:
 | `Solar:Azimuth` | `180` | Panel azimuth in degrees (0 to 360), used for GTI calculation |
 | `Features:<Name>:Enabled` | 21 features on by default (15 weather alerts + Commute + Pollen + PM2.5 + ForecastModelComparison + EnsembleModelComparison + Weather); all others off | Switches one feature on or off. The domains that are polled are derived from the enabled features (see below) |
 | `Persistence:DataPath` | `data/njord.db` | SQLite database file |
+| `Grpc:KeepAliveInterval` | `00:00:30` | Interval after which an idle entity stream to Home Assistant gets a keep-alive event. Must be positive and below the stream idle timeout of 90 seconds |
 
 ## Defaults
 
@@ -133,4 +134,5 @@ njord validates the configuration at startup and refuses to start if:
 - `AirQuality:ForecastDays` is outside 1 to 7, `Marine:ForecastDays` outside 1 to 16, or `Flood:ForecastDays` outside 1 to 210
 - `Seasonal:ForecastMonths` is outside 1 to 7
 - `Solar:Tilt` is outside 0 to 90, or `Solar:Azimuth` outside 0 to 360
+- `Grpc:KeepAliveInterval` is not positive, or is not below the stream idle timeout of 90 seconds
 - Projected API usage exceeds 80% of the monthly budget

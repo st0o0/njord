@@ -34,7 +34,7 @@ Persistence records SHALL use `DateTimeOffset` for timestamp fields and `TimeSpa
 - **THEN** the JSON contains an ISO-8601 string, not a numeric ticks value
 
 ### Requirement: Persisted types are self-contained
-Every type in `Njord.Persistence` SHALL depend only on `System` types and other `Njord.Persistence` types. Closed sets SHALL be `Persisted*` enums with explicit numeric values.
+Every type in `Njord.Persistence` SHALL depend only on `System` types and other `Njord.Persistence` types. Closed sets SHALL be `Persisted*` enums that start with `Unknown = 0` and have explicit numeric values.
 
 #### Scenario: Domain type leaks into a persisted record
 - **WHEN** a persisted record gains a property of a domain or message type

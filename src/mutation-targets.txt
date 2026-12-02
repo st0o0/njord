@@ -5,3 +5,4 @@ Njord.Messages
 Njord.Budget
 Njord.Grpc
 Njord.OpenMeteo
+Njord.Polling
