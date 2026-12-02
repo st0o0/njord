@@ -4,24 +4,27 @@ namespace Njord.Messages.Results.Trends;
 
 public enum ConfidenceTrendDirection
 {
-    Converging,
-    Stable,
-    Diverging,
+    Unknown = 0,
+    Converging = 1,
+    Stable = 2,
+    Diverging = 3,
 }
 
 public enum PollenType
 {
-    Birch,
-    Grass,
-    Alder,
-    Mugwort,
+    Unknown = 0,
+    Birch = 1,
+    Grass = 2,
+    Alder = 3,
+    Mugwort = 4,
 }
 
 public enum PollenTrendDirection
 {
-    Stable,
-    Rising,
-    Falling,
+    Unknown = 0,
+    Stable = 1,
+    Rising = 2,
+    Falling = 3,
 }
 
 public sealed record ConfidenceTrendResult(Location Location, ConfidenceTrendDirection Direction, double Magnitude, double CurrentAvgStdDev, double PreviousAvgStdDev) : TrendFeatureResult(Location);

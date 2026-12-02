@@ -2,10 +2,11 @@ namespace Njord.Core;
 
 public enum DomainKind
 {
-    Forecast,
-    AirQuality,
-    Flood,
-    Marine,
-    Seasonal,
-    Ensemble,
+    Unknown = 0,
+    Forecast = 1,
+    AirQuality = 2,
+    Flood = 3,
+    Marine = 4,
+    Seasonal = 5,
+    Ensemble = 6,
 }

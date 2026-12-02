@@ -4,114 +4,113 @@ namespace Njord.OpenMeteo.Forecast;
 
 public enum ForecastApiVariable
 {
+    Unknown = 0,
     [JsonStringEnumMemberName("temperature_2m")]
-    Temperature,
+    Temperature = 1,
     [JsonStringEnumMemberName("apparent_temperature")]
-    ApparentTemperature,
+    ApparentTemperature = 2,
     [JsonStringEnumMemberName("wind_speed_10m")]
-    WindSpeed,
+    WindSpeed = 3,
     [JsonStringEnumMemberName("precipitation")]
-    Precipitation,
+    Precipitation = 4,
     [JsonStringEnumMemberName("precipitation_probability")]
-    PrecipitationProbability,
+    PrecipitationProbability = 5,
     [JsonStringEnumMemberName("cloud_cover")]
-    CloudCover,
+    CloudCover = 6,
     [JsonStringEnumMemberName("pressure_msl")]
-    Pressure,
+    Pressure = 7,
     [JsonStringEnumMemberName("weather_code")]
-    WeatherCode,
+    WeatherCode = 8,
     [JsonStringEnumMemberName("relative_humidity_2m")]
-    Humidity,
+    Humidity = 9,
     [JsonStringEnumMemberName("dew_point_2m")]
-    DewPoint,
+    DewPoint = 10,
     [JsonStringEnumMemberName("uv_index")]
-    UvIndex,
+    UvIndex = 11,
     [JsonStringEnumMemberName("wind_gusts_10m")]
-    WindGusts,
+    WindGusts = 12,
     [JsonStringEnumMemberName("visibility")]
-    Visibility,
+    Visibility = 13,
     [JsonStringEnumMemberName("cape")]
-    Cape,
+    Cape = 14,
     [JsonStringEnumMemberName("rain")]
-    Rain,
+    Rain = 15,
     [JsonStringEnumMemberName("snowfall")]
-    Snowfall,
+    Snowfall = 16,
     [JsonStringEnumMemberName("soil_temperature_0_to_10cm")]
-    SoilTemperature,
+    SoilTemperature = 17,
     [JsonStringEnumMemberName("freezing_level_height")]
-    FreezingLevelHeight,
+    FreezingLevelHeight = 18,
     [JsonStringEnumMemberName("is_day")]
-    IsDay,
+    IsDay = 19,
     [JsonStringEnumMemberName("shortwave_radiation")]
-    ShortwaveRadiation,
+    ShortwaveRadiation = 20,
     [JsonStringEnumMemberName("direct_radiation")]
-    DirectRadiation,
+    DirectRadiation = 21,
     [JsonStringEnumMemberName("diffuse_radiation")]
-    DiffuseRadiation,
+    DiffuseRadiation = 22,
     [JsonStringEnumMemberName("direct_normal_irradiance")]
-    DirectNormalIrradiance,
+    DirectNormalIrradiance = 23,
     [JsonStringEnumMemberName("sunshine_duration")]
-    SunshineDuration,
+    SunshineDuration = 24,
     [JsonStringEnumMemberName("wind_direction_10m")]
-    WindDirection,
+    WindDirection = 25,
     [JsonStringEnumMemberName("global_tilted_irradiance")]
-    GlobalTiltedIrradiance,
+    GlobalTiltedIrradiance = 26,
     [JsonStringEnumMemberName("snow_depth")]
-    SnowDepth,
+    SnowDepth = 27,
     [JsonStringEnumMemberName("wet_bulb_temperature_2m")]
-    WetBulbTemperature,
+    WetBulbTemperature = 28,
     [JsonStringEnumMemberName("snowfall_height")]
-    SnowfallHeight,
-
+    SnowfallHeight = 29,
     [JsonStringEnumMemberName("uv_index_clear_sky")]
-    UvIndexClearSky,
-
+    UvIndexClearSky = 30,
     [JsonStringEnumMemberName("showers")]
-    Showers,
+    Showers = 31,
     [JsonStringEnumMemberName("soil_moisture_0_to_1cm")]
-    SoilMoisture0To1Cm,
+    SoilMoisture0To1Cm = 32,
     [JsonStringEnumMemberName("soil_moisture_1_to_3cm")]
-    SoilMoisture1To3Cm,
+    SoilMoisture1To3Cm = 33,
     [JsonStringEnumMemberName("et0_fao_evapotranspiration")]
-    Evapotranspiration,
+    Evapotranspiration = 34,
     [JsonStringEnumMemberName("vapour_pressure_deficit")]
-    VapourPressureDeficit,
+    VapourPressureDeficit = 35,
     [JsonStringEnumMemberName("boundary_layer_height")]
-    BoundaryLayerHeight,
+    BoundaryLayerHeight = 36,
     [JsonStringEnumMemberName("cloud_cover_low")]
-    CloudCoverLow,
+    CloudCoverLow = 37,
     [JsonStringEnumMemberName("cloud_cover_mid")]
-    CloudCoverMid,
+    CloudCoverMid = 38,
     [JsonStringEnumMemberName("cloud_cover_high")]
-    CloudCoverHigh,
+    CloudCoverHigh = 39,
     [JsonStringEnumMemberName("convective_inhibition")]
-    ConvectiveInhibition,
+    ConvectiveInhibition = 40,
     [JsonStringEnumMemberName("lifted_index")]
-    LiftedIndex,
+    LiftedIndex = 41,
     [JsonStringEnumMemberName("surface_pressure")]
-    SurfacePressure,
+    SurfacePressure = 42,
     [JsonStringEnumMemberName("wind_speed_80m")]
-    WindSpeed80M,
+    WindSpeed80M = 43,
     [JsonStringEnumMemberName("wind_direction_80m")]
-    WindDirection80M,
+    WindDirection80M = 44,
     [JsonStringEnumMemberName("wind_speed_120m")]
-    WindSpeed120M,
+    WindSpeed120M = 45,
     [JsonStringEnumMemberName("wind_direction_120m")]
-    WindDirection120M,
+    WindDirection120M = 46,
     [JsonStringEnumMemberName("temperature_80m")]
-    Temperature80M,
+    Temperature80M = 47,
     [JsonStringEnumMemberName("temperature_120m")]
-    Temperature120M,
+    Temperature120M = 48,
     [JsonStringEnumMemberName("wind_speed_100m")]
-    WindSpeed100M,
+    WindSpeed100M = 49,
     [JsonStringEnumMemberName("wind_direction_100m")]
-    WindDirection100M,
+    WindDirection100M = 50,
     [JsonStringEnumMemberName("thunderstorm_probability")]
-    ThunderstormProbability,
+    ThunderstormProbability = 51,
     [JsonStringEnumMemberName("precipitation_type")]
-    PrecipitationType,
+    PrecipitationType = 52,
     [JsonStringEnumMemberName("surface_temperature")]
-    SurfaceTemperature,
+    SurfaceTemperature = 53,
     [JsonStringEnumMemberName("snowfall_water_equivalent")]
-    SnowfallWaterEquivalent,
+    SnowfallWaterEquivalent = 54,
 }

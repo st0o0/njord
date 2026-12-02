@@ -3,7 +3,9 @@ using Akka.Actor;
 using Akka.Event;
 using Akka.Streams;
 using Akka.Streams.Dsl;
+using Microsoft.Extensions.Options;
 using Njord.Core;
+using Njord.Grpc.Configuration;
 using Njord.Messages.Results;
 using Njord.Messages.Stream;
 using Terp.Akka;
@@ -12,7 +14,6 @@ namespace Njord.Grpc;
 
 public sealed class GrpcConsumer : ReceiveActor, IWithTimers
 {
-    private static readonly TimeSpan _keepAliveInterval = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan _availabilityCheckInterval = TimeSpan.FromSeconds(60);
 
     internal static readonly TimeSpan StaleThreshold = TimeSpan.FromMinutes(150);
@@ -20,6 +21,7 @@ public sealed class GrpcConsumer : ReceiveActor, IWithTimers
     private readonly ILoggingAdapter _log = Context.GetLogger();
     private readonly EntityRegistry _registry;
     private readonly TimeProvider _timeProvider;
+    private readonly TimeSpan _keepAliveInterval;
     private IMaterializer _mat = null!;
 
     private IActorRef _entityHubInput = ActorRefs.Nobody;
@@ -35,10 +37,11 @@ public sealed class GrpcConsumer : ReceiveActor, IWithTimers
 
     public ITimerScheduler Timers { get; set; } = null!;
 
-    public GrpcConsumer(EntityRegistry registry, TimeProvider timeProvider)
+    public GrpcConsumer(EntityRegistry registry, TimeProvider timeProvider, IOptions<GrpcOptions> options)
     {
         _registry = registry;
         _timeProvider = timeProvider;
+        _keepAliveInterval = options.Value.KeepAliveInterval;
 
         Receive<RequestEntityStream>(HandleEntityStreamRequest);
         Receive<PipelineEvent>(OnPipelineEvent);

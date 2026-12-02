@@ -4,69 +4,69 @@ namespace Njord.OpenMeteo.AirQuality;
 
 public enum AirQualityApiVariable
 {
+    Unknown = 0,
     [JsonStringEnumMemberName("pm2_5")]
-    Pm25,
+    Pm25 = 1,
     [JsonStringEnumMemberName("pm10")]
-    Pm10,
+    Pm10 = 2,
     [JsonStringEnumMemberName("ozone")]
-    Ozone,
+    Ozone = 3,
     [JsonStringEnumMemberName("nitrogen_dioxide")]
-    NitrogenDioxide,
+    NitrogenDioxide = 4,
     [JsonStringEnumMemberName("european_aqi")]
-    EuropeanAqi,
+    EuropeanAqi = 5,
     [JsonStringEnumMemberName("birch_pollen")]
-    BirchPollen,
+    BirchPollen = 6,
     [JsonStringEnumMemberName("grass_pollen")]
-    GrassPollen,
+    GrassPollen = 7,
     [JsonStringEnumMemberName("alder_pollen")]
-    Alder,
+    Alder = 8,
     [JsonStringEnumMemberName("mugwort_pollen")]
-    Mugwort,
+    Mugwort = 9,
     [JsonStringEnumMemberName("carbon_monoxide")]
-    CarbonMonoxide,
+    CarbonMonoxide = 10,
     [JsonStringEnumMemberName("sulphur_dioxide")]
-    SulphurDioxide,
+    SulphurDioxide = 11,
     [JsonStringEnumMemberName("dust")]
-    Dust,
+    Dust = 12,
     [JsonStringEnumMemberName("ammonia")]
-    Ammonia,
+    Ammonia = 13,
     [JsonStringEnumMemberName("olive_pollen")]
-    OlivePollen,
+    OlivePollen = 14,
     [JsonStringEnumMemberName("us_aqi")]
-    UsAqi,
+    UsAqi = 15,
     [JsonStringEnumMemberName("uv_index")]
-    UvIndex,
+    UvIndex = 16,
     [JsonStringEnumMemberName("uv_index_clear_sky")]
-    UvIndexClearSky,
-
+    UvIndexClearSky = 17,
     [JsonStringEnumMemberName("ragweed_pollen")]
-    RagweedPollen,
+    RagweedPollen = 18,
     [JsonStringEnumMemberName("european_aqi_pm2_5")]
-    EuropeanAqiPm25,
+    EuropeanAqiPm25 = 19,
     [JsonStringEnumMemberName("european_aqi_pm10")]
-    EuropeanAqiPm10,
+    EuropeanAqiPm10 = 20,
     [JsonStringEnumMemberName("european_aqi_nitrogen_dioxide")]
-    EuropeanAqiNitrogenDioxide,
+    EuropeanAqiNitrogenDioxide = 21,
     [JsonStringEnumMemberName("european_aqi_ozone")]
-    EuropeanAqiOzone,
+    EuropeanAqiOzone = 22,
     [JsonStringEnumMemberName("european_aqi_sulphur_dioxide")]
-    EuropeanAqiSulphurDioxide,
+    EuropeanAqiSulphurDioxide = 23,
     [JsonStringEnumMemberName("aerosol_optical_depth")]
-    AerosolOpticalDepth,
+    AerosolOpticalDepth = 24,
     [JsonStringEnumMemberName("carbon_dioxide")]
-    CarbonDioxide,
+    CarbonDioxide = 25,
     [JsonStringEnumMemberName("methane")]
-    Methane,
+    Methane = 26,
     [JsonStringEnumMemberName("us_aqi_pm2_5")]
-    UsAqiPm25,
+    UsAqiPm25 = 27,
     [JsonStringEnumMemberName("us_aqi_pm10")]
-    UsAqiPm10,
+    UsAqiPm10 = 28,
     [JsonStringEnumMemberName("us_aqi_nitrogen_dioxide")]
-    UsAqiNitrogenDioxide,
+    UsAqiNitrogenDioxide = 29,
     [JsonStringEnumMemberName("us_aqi_ozone")]
-    UsAqiOzone,
+    UsAqiOzone = 30,
     [JsonStringEnumMemberName("us_aqi_sulphur_dioxide")]
-    UsAqiSulphurDioxide,
+    UsAqiSulphurDioxide = 31,
     [JsonStringEnumMemberName("us_aqi_carbon_monoxide")]
-    UsAqiCarbonMonoxide,
+    UsAqiCarbonMonoxide = 32,
 }

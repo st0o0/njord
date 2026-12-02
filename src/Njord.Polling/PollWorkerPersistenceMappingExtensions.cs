@@ -14,7 +14,7 @@ internal static class PollWorkerPersistenceMappingExtensions
         state.Domains.IsEmpty
             ? null
             : [.. state.Domains.Select(kv => new PersistedDomainState(
-                (int)kv.Key,
+                kv.Key.ToPersistence(),
                 kv.Value.LastHash,
                 kv.Value.Phase.ToPersistence(),
                 kv.Value.LastChanged,
@@ -28,13 +28,13 @@ internal static class PollWorkerPersistenceMappingExtensions
     {
         var domains = dto.DomainStates is { Count: > 0 }
             ? dto.DomainStates.ToImmutableDictionary(
-                d => (DomainKind)d.Domain,
+                d => d.Domain.ToDomain(),
                 d => new DomainPollState(
-                    (DomainKind)d.Domain,
+                    d.Domain.ToDomain(),
                     d.Phase.ToDomain(),
                     d.LastHash,
                     d.LastChanged,
-                    d.PollInterval ?? DomainDefaults.PollInterval((DomainKind)d.Domain),
+                    d.PollInterval ?? DomainDefaults.PollInterval(d.Domain.ToDomain()),
                     d.NextPollAt,
                     d.ConsecutiveFailures))
             : [];
@@ -56,6 +56,12 @@ internal static class PollWorkerPersistenceMappingExtensions
             domains);
     }
 
+    public static PersistedDomainInterval[] ToPersistence(this IReadOnlyDictionary<DomainKind, TimeSpan> intervals) =>
+        [.. intervals.Select(kv => new PersistedDomainInterval(kv.Key.ToPersistence(), kv.Value))];
+
+    public static Dictionary<DomainKind, TimeSpan> ToDomain(this PersistedDomainInterval[] intervals) =>
+        intervals.ToDictionary(i => i.Domain.ToDomain(), i => i.Interval);
+
     public static PersistedPollPhase ToPersistence(this PollPhase phase) => phase switch
     {
         PollPhase.Active => PersistedPollPhase.Active,
@@ -66,7 +72,6 @@ internal static class PollWorkerPersistenceMappingExtensions
     public static PollPhase ToDomain(this PersistedPollPhase phase) => phase switch
     {
         PersistedPollPhase.Active => PollPhase.Active,
-        (PersistedPollPhase)1 => PollPhase.Active, // legacy Steady maps to Active
         PersistedPollPhase.Suspended => PollPhase.Suspended,
         _ => throw new ArgumentOutOfRangeException(nameof(phase), phase, "Unknown persisted poll phase"),
     };

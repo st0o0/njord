@@ -29,12 +29,12 @@ internal sealed record PollManagerState(
     ImmutableDictionary<string, PollStateEntry> States,
     ImmutableDictionary<IActorRef, string> Watched,
     ImmutableDictionary<string, int> RestartAttempts,
-    IReadOnlyDictionary<int, TimeSpan> DomainIntervals,
+    IReadOnlyDictionary<DomainKind, TimeSpan> DomainIntervals,
     DateTimeOffset StartedUtc,
     DateTimeOffset? LastSuccessfulPollUtc)
 {
     public static PollManagerState Create(
-        PollManagerConfig config, IReadOnlyDictionary<int, TimeSpan> domainIntervals, DateTimeOffset now)
+        PollManagerConfig config, IReadOnlyDictionary<DomainKind, TimeSpan> domainIntervals, DateTimeOffset now)
     {
         var states = config.Targets.ToImmutableDictionary(
             t => t.Id,

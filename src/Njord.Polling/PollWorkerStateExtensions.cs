@@ -6,15 +6,24 @@ namespace Njord.Polling;
 
 public static class PollWorkerStateExtensions
 {
+    private static readonly TimeSpan _fallbackInterval = TimeSpan.FromMinutes(60);
+
+    public static bool HasIntervals(
+        this PollWorkerState state, IEnumerable<DomainKind> enabled, IReadOnlyDictionary<DomainKind, TimeSpan> intervals) =>
+        enabled.All(d => state.Domains.TryGetValue(d, out var ds)
+            && ds.PollInterval == (intervals.TryGetValue(d, out var ts) ? ts : _fallbackInterval));
+
     public static PollWorkerState Apply(this PollWorkerState state, PollingStarted evt)
     {
         var target = new PollTarget(new Location(evt.Location, evt.Latitude ?? 0, evt.Longitude ?? 0));
         var domains = state.Domains;
 
+        var intervals = evt.DomainIntervals.ToDomain();
+
         foreach (var d in evt.Domains)
         {
-            var dk = (DomainKind)d;
-            var interval = evt.DomainIntervals.TryGetValue(d, out var ts) ? ts : TimeSpan.FromMinutes(60);
+            var dk = d.ToDomain();
+            var interval = intervals.TryGetValue(dk, out var ts) ? ts : _fallbackInterval;
             if (!domains.TryGetValue(dk, out var existing))
             {
                 domains = domains.SetItem(dk, DomainPollState.Empty(dk, interval) with { NextPollAt = evt.Utc });
@@ -33,7 +42,7 @@ public static class PollWorkerStateExtensions
 
     public static PollWorkerState Apply(this PollWorkerState state, DomainPolled evt)
     {
-        var domain = (DomainKind)evt.Domain;
+        var domain = evt.Domain.ToDomain();
         var ds = state.GetDomain(domain);
 
         ds = evt.Outcome switch

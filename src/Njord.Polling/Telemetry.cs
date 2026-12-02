@@ -25,7 +25,8 @@ internal static class Telemetry
             PersistedDomainPollOutcome.Changed => "changed",
             PersistedDomainPollOutcome.Unchanged => "unchanged",
             PersistedDomainPollOutcome.NoData => "no_data",
-            _ => "failed",
+            PersistedDomainPollOutcome.Failed => "failed",
+            _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, null),
         }));
 
     internal static void RecordCycleLearned(DomainKind domain) => CycleLearned.Add(1, DomainTag(domain));

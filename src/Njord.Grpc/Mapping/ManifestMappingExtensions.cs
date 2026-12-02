@@ -28,7 +28,8 @@ internal static class ManifestMappingExtensions
         EntityPlatform.Weather => ProtoEntityPlatform.Weather,
         EntityPlatform.Sensor => ProtoEntityPlatform.Sensor,
         EntityPlatform.BinarySensor => ProtoEntityPlatform.BinarySensor,
-        _ => ProtoEntityPlatform.Unspecified,
+        null => ProtoEntityPlatform.Unspecified,
+        _ => throw new ArgumentOutOfRangeException(nameof(platform), platform, null),
     };
 
     private static ProtoOutputKind MapOutputKind(OutputKind kind) => kind switch
@@ -40,6 +41,6 @@ internal static class ManifestMappingExtensions
         OutputKind.Forecast => ProtoOutputKind.Forecast,
         OutputKind.Weather => ProtoOutputKind.Weather,
         OutputKind.Observation => ProtoOutputKind.Observation,
-        _ => ProtoOutputKind.Unspecified,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 }

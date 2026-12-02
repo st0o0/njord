@@ -8,9 +8,9 @@ public sealed record PersistedPollWorkerState(
     double? Longitude = null);
 
 public sealed record PersistedDomainState(
-    int Domain,
+    PersistedDomainKind Domain,
     int? LastHash,
-    PersistedPollPhase Phase = PersistedPollPhase.Active,
+    PersistedPollPhase Phase,
     DateTimeOffset? LastChanged = null,
     DateTimeOffset? NextPollAt = null,
     int ConsecutiveFailures = 0,

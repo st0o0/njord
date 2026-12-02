@@ -2,9 +2,10 @@ namespace Njord.Messages.Alerts;
 
 public enum ConfidenceLevel
 {
-    Low,
-    Medium,
-    High,
+    Unknown = 0,
+    Low = 1,
+    Medium = 2,
+    High = 3,
 }
 
 public sealed record ConfidenceThresholds(double HighBelowStdDev, double LowAboveStdDev)

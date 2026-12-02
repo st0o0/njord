@@ -10,6 +10,6 @@ public static class DomainDefaults
         DomainKind.Ensemble => TimeSpan.FromHours(6),
         DomainKind.Seasonal => TimeSpan.FromHours(24),
         DomainKind.Flood => TimeSpan.FromHours(24),
-        _ => TimeSpan.FromMinutes(60),
+        _ => throw new ArgumentOutOfRangeException(nameof(domain), domain, null),
     };
 }

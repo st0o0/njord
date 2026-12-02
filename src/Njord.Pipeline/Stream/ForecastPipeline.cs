@@ -46,6 +46,9 @@ public sealed class ForecastPipeline : ReceiveActor
     private void OnRequestForecastSink(RequestForecastSink msg)
     {
         StreamRefs.SinkRef<DomainDataReceived>()
+            .Log("producer-sink")
+            .WithAttributes(Attributes.CreateLogLevels(
+                onElement: Attributes.LogLevels.Off, onFinish: Attributes.LogLevels.Off, onError: LogLevel.ErrorLevel))
             .Via(Flow.Create<DomainDataReceived>().RecoverWithRetries(_ =>
             {
                 Telemetry.ProducerFailed.Add(1);

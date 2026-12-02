@@ -2,6 +2,7 @@ namespace Njord.Messages.Fetch;
 
 public enum FetchRejectionReason
 {
-    QueueFull,
-    PipelineUnavailable,
+    Unknown = 0,
+    QueueFull = 1,
+    PipelineUnavailable = 2,
 }

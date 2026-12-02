@@ -3,6 +3,7 @@ using Akka.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Njord.Core;
 using Njord.Core.Actors;
+using Njord.Core.Configuration;
 using Terp.Akka;
 using Terp.Akka.Hosting;
 using Terp.Hosting;
@@ -14,6 +15,7 @@ public sealed class GrpcSetup : ISetup<IServiceCollection>
     public void Setup(IServiceCollection services, SetupContext context)
     {
         services.AddGrpc();
+        services.AddNjordOptions<GrpcOptions, GrpcOptionsValidator>();
         services.AddSingleton<EntityRegistry>();
 
         services.AddActorRegistration<GrpcActorRegistration>();

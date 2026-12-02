@@ -44,15 +44,17 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
         Recover<PollingStopped>(evt => _state = _state.Apply(evt));
         Recover<DomainPolled>(evt => _state = _state.Apply(evt));
         Recover<SnapshotOffer>(offer =>
-            _state = offer.Snapshot is PersistedPollWorkerState snapshot
-                ? snapshot.FromPersistence(_enabledDomains)
-                : _state);
+            _state = offer.Snapshot switch
+            {
+                PersistedPollWorkerState snapshot => snapshot.FromPersistence(_enabledDomains),
+                _ => _state,
+            });
         Recover<RecoveryCompleted>(_ => OnRecovered());
 
         Command<StartPolling>(OnStartPolling);
         Command<StopPolling>(_ => OnStopPolling());
-        Command<TriggerLocationPoll>(_ => PollAll("trigger"));
-        Command<PollDomain>(msg => PollSingle(msg.Domain, "timer"));
+        Command<TriggerLocationPoll>(_ => PollAll(PollReason.Trigger));
+        Command<PollDomain>(msg => PollSingle(msg.Domain, PollReason.Timer));
         Command<FetchDomainResponse>(OnFetchDomainResponse);
         Command<FetchReplyTimeout>(OnFetchReplyTimeout);
         Command<SaveSnapshotSuccess>(success =>
@@ -87,14 +89,15 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
         var location = cmd.Target.Location;
         if (_state is { Active: true, Target: { } current }
             && current.Location.Latitude == location.Latitude
-            && current.Location.Longitude == location.Longitude)
+            && current.Location.Longitude == location.Longitude
+            && _state.HasIntervals(_enabledDomains, cmd.DomainIntervals))
         {
             Report(PollWorkerOutcome.Planned);
             return;
         }
 
         var evt = new PollingStarted(cmd.Target.Location.Name,
-            [.. _enabledDomains.Select(d => (int)d)], new Dictionary<int, TimeSpan>(cmd.DomainIntervals), _timeProvider.GetUtcNow(),
+            [.. _enabledDomains.Select(d => d.ToPersistence())], cmd.DomainIntervals.ToPersistence(), _timeProvider.GetUtcNow(),
             location.Latitude, location.Longitude);
         var seqNrBefore = LastSequenceNr;
         Persist(evt, e =>
@@ -126,11 +129,11 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
         });
     }
 
-    private void PollAll(string reason)
+    private void PollAll(PollReason reason)
     {
         if (_state is not { Active: true, Target: not null })
         {
-            _log.Debug("Ignoring {Reason} poll - polling is not started", reason);
+            _log.Debug("Ignoring {Reason} poll - polling is not started", reason.ToLogText());
             return;
         }
 
@@ -140,17 +143,17 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
         }
     }
 
-    private void PollSingle(DomainKind domain, string reason)
+    private void PollSingle(DomainKind domain, PollReason reason)
     {
         if (_state is not { Active: true, Target: { } target })
         {
-            _log.Debug("Ignoring {Reason} poll for {Domain} - polling is not started", reason, domain);
+            _log.Debug("Ignoring {Reason} poll for {Domain} - polling is not started", reason.ToLogText(), domain);
             return;
         }
 
         if (_inFlight.Contains(domain))
         {
-            _log.Debug("Skipping {Reason} poll for {Location}/{Domain} - fetch is in flight", reason, target.Location,
+            _log.Debug("Skipping {Reason} poll for {Location}/{Domain} - fetch is in flight", reason.ToLogText(), target.Location,
                 domain);
             return;
         }
@@ -159,6 +162,8 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
 
         if (!Context.TryGetActor<IForecastGateway>(out var gateway))
         {
+            _log.Warning("Gateway is not registered; {Reason} poll for {Location}/{Domain} failed and will be retried",
+                reason.ToLogText(), target.Location, domain);
             OnDomainFetchResult(domain, null);
             return;
         }
@@ -198,13 +203,12 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
     {
         var now = _timeProvider.GetUtcNow();
         var evt = ToDomainPolled(domain, reply, now);
-        var before = evt.Outcome == PersistedDomainPollOutcome.Changed ? _state.GetDomain(domain) : null;
         var previousSequenceNr = LastSequenceNr;
 
         Persist(evt, e =>
         {
             _state = _state.Apply(e);
-            RecordTelemetry(domain, e.Outcome, before);
+            Telemetry.RecordDomainPoll(domain, e.Outcome);
             ScheduleDomain(domain);
             Report(ChooseOutcome(e.Outcome));
             MaybeSnapshot(previousSequenceNr);
@@ -219,20 +223,20 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
         return reply switch
         {
             FetchDomainCompleted c when c.Hash != _state.GetDomainHash(domain) =>
-                new DomainPolled((int)domain, PersistedDomainPollOutcome.Changed, c.Hash, now, null),
+                new DomainPolled(domain.ToPersistence(), PersistedDomainPollOutcome.Changed, c.Hash, now, null),
             FetchDomainCompleted =>
-                new DomainPolled((int)domain, PersistedDomainPollOutcome.Unchanged, null, now, null),
+                new DomainPolled(domain.ToPersistence(), PersistedDomainPollOutcome.Unchanged, null, now, null),
             FetchDomainRejected { Reason: FetchRejectionReason.PipelineUnavailable } =>
-                new DomainPolled((int)domain, PersistedDomainPollOutcome.Failed, null, now,
+                new DomainPolled(domain.ToPersistence(), PersistedDomainPollOutcome.Failed, null, now,
                     PollWorkerState.PipelineUnavailableRetry, failures),
             FetchDomainFailed { Reason: PollFailureReason.NoData } =>
-                new DomainPolled((int)domain, PersistedDomainPollOutcome.NoData, null, now,
+                new DomainPolled(domain.ToPersistence(), PersistedDomainPollOutcome.NoData, null, now,
                     PollWorkerState.SuspendedRecheckInterval),
             FetchDomainFailed { Reason: PollFailureReason.RateLimited } =>
-                new DomainPolled((int)domain, PersistedDomainPollOutcome.Failed, null, now,
+                new DomainPolled(domain.ToPersistence(), PersistedDomainPollOutcome.Failed, null, now,
                     FailureBackoff.RateLimited(failures + 1, cap), failures + 1),
             _ =>
-                new DomainPolled((int)domain, PersistedDomainPollOutcome.Failed, null, now,
+                new DomainPolled(domain.ToPersistence(), PersistedDomainPollOutcome.Failed, null, now,
                     FailureBackoff.Delay(failures + 1, cap), failures + 1),
         };
     }
@@ -241,8 +245,9 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
     {
         PersistedDomainPollOutcome.Changed => PollWorkerOutcome.Changed,
         PersistedDomainPollOutcome.Unchanged => PollWorkerOutcome.Unchanged,
+        PersistedDomainPollOutcome.Failed => PollWorkerOutcome.Failed,
         PersistedDomainPollOutcome.NoData => PollWorkerOutcome.Failed,
-        _ => PollWorkerOutcome.Failed,
+        _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, "Unknown persisted domain poll outcome"),
     };
 
     private void ScheduleAllDomains()
@@ -286,7 +291,7 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
 
         if (!Context.TryGetActor<IPollManager>(out var manager))
         {
-            _log.Debug("Poll manager is not registered; {Outcome} report for {Target} not sent", outcome, target);
+            _log.Warning("Poll manager is not registered; {Outcome} report for {Target} not sent", outcome, target);
             return;
         }
 
@@ -340,11 +345,6 @@ public sealed class PollWorker : ReceivePersistentActor, IWithTimers
                     target.Location, domain, rejected.Reason);
                 break;
         }
-    }
-
-    private void RecordTelemetry(DomainKind domain, PersistedDomainPollOutcome outcome, DomainPollState? _)
-    {
-        Telemetry.RecordDomainPoll(domain, outcome);
     }
 
     private static string TimerKey(DomainKind domain) => $"poll-{domain}";

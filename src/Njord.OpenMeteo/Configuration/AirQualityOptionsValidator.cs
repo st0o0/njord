@@ -13,7 +13,7 @@ public sealed class AirQualityOptionsValidator : IValidateOptions<AirQualityOpti
             failures.Add($"AirQuality.ForecastDays must be between 1 and 7, got {options.ForecastDays}");
         }
 
-        if (!Enum.IsDefined(options.Region))
+        if (options.Region == AirQualityRegion.Unknown || !Enum.IsDefined(options.Region))
         {
             failures.Add($"AirQuality.Region '{options.Region}' is not a valid AirQualityRegion.");
         }

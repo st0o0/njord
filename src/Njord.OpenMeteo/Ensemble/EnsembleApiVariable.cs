@@ -4,34 +4,35 @@ namespace Njord.OpenMeteo.Ensemble;
 
 public enum EnsembleApiVariable
 {
+    Unknown = 0,
     [JsonStringEnumMemberName("temperature_2m_spread")]
-    TemperatureSpread,
+    TemperatureSpread = 1,
     [JsonStringEnumMemberName("precipitation_spread")]
-    PrecipitationSpread,
+    PrecipitationSpread = 2,
     [JsonStringEnumMemberName("wind_speed_10m_spread")]
-    WindSpeedSpread,
+    WindSpeedSpread = 3,
     [JsonStringEnumMemberName("pressure_msl_spread")]
-    PressureMslSpread,
+    PressureMslSpread = 4,
     [JsonStringEnumMemberName("cloud_cover_spread")]
-    CloudCoverSpread,
+    CloudCoverSpread = 5,
     [JsonStringEnumMemberName("wind_gusts_10m_spread")]
-    WindGustsSpread,
+    WindGustsSpread = 6,
     [JsonStringEnumMemberName("cape_spread")]
-    CapeSpread,
+    CapeSpread = 7,
     [JsonStringEnumMemberName("snowfall_spread")]
-    SnowfallSpread,
+    SnowfallSpread = 8,
     [JsonStringEnumMemberName("rain_spread")]
-    RainSpread,
+    RainSpread = 9,
     [JsonStringEnumMemberName("dew_point_2m_spread")]
-    DewPointSpread,
+    DewPointSpread = 10,
     [JsonStringEnumMemberName("relative_humidity_2m_spread")]
-    HumiditySpread,
+    HumiditySpread = 11,
     [JsonStringEnumMemberName("surface_pressure_spread")]
-    SurfacePressureSpread,
+    SurfacePressureSpread = 12,
     [JsonStringEnumMemberName("wind_direction_10m_spread")]
-    WindDirectionSpread,
+    WindDirectionSpread = 13,
     [JsonStringEnumMemberName("wet_bulb_temperature_2m_spread")]
-    WetBulbTemperatureSpread,
+    WetBulbTemperatureSpread = 14,
     [JsonStringEnumMemberName("wind_speed_100m_spread")]
-    WindSpeed100MSpread,
+    WindSpeed100MSpread = 15,
 }

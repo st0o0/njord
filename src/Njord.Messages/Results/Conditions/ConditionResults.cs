@@ -5,112 +5,126 @@ namespace Njord.Messages.Results.Conditions;
 
 public enum CommuteLevel
 {
-    Safe,
-    Caution,
-    Dangerous,
+    Unknown = 0,
+    Safe = 1,
+    Caution = 2,
+    Dangerous = 3,
 }
 
 public enum CommuteHazard
 {
-    Ice,
-    Fog,
-    HeavyRain,
-    StrongWind,
+    Unknown = 0,
+    Ice = 1,
+    Fog = 2,
+    HeavyRain = 3,
+    StrongWind = 4,
 }
 
 public enum ExerciseLevel
 {
-    Safe,
-    Caution,
-    Avoid,
+    Unknown = 0,
+    Safe = 1,
+    Caution = 2,
+    Avoid = 3,
 }
 
 public enum ExerciseFactor
 {
-    Pm25,
-    Ozone,
-    Temperature,
-    Humidity,
-    Uv,
+    Unknown = 0,
+    Pm25 = 1,
+    Ozone = 2,
+    Temperature = 3,
+    Humidity = 4,
+    Uv = 5,
 }
 
 public enum GardeningAdvice
 {
-    Plant,
-    Hold,
+    Unknown = 0,
+    Plant = 1,
+    Hold = 2,
 }
 
 public enum FloodStatus
 {
-    Normal,
-    AboveWarning,
+    Unknown = 0,
+    Normal = 1,
+    AboveWarning = 2,
 }
 
 public enum HeatPumpRecommendation
 {
-    Ideal,
-    Normal,
-    Inefficient,
-    Avoid,
+    Unknown = 0,
+    Ideal = 1,
+    Normal = 2,
+    Inefficient = 3,
+    Avoid = 4,
 }
 
 public enum BatteryStrategy
 {
-    FeedIn,
-    ChargeBattery,
-    Conserve,
-    Normal,
+    Unknown = 0,
+    FeedIn = 1,
+    ChargeBattery = 2,
+    Conserve = 3,
+    Normal = 4,
 }
 
 public enum IrrigationAdvice
 {
-    Water,
-    Skip,
-    Reduce,
-    SoilWet,
+    Unknown = 0,
+    Water = 1,
+    Skip = 2,
+    Reduce = 3,
+    SoilWet = 4,
 }
 
 public enum FrostDepthRisk
 {
-    None,
-    Surface,
-    Shallow,
-    Moderate,
-    Deep,
+    Unknown = 0,
+    None = 1,
+    Surface = 2,
+    Shallow = 3,
+    Moderate = 4,
+    Deep = 5,
 }
 
 public enum InversionStrength
 {
-    None,
-    Mild,
-    Strong,
-    Extreme,
+    Unknown = 0,
+    None = 1,
+    Mild = 2,
+    Strong = 3,
+    Extreme = 4,
 }
 
 public enum InversionType
 {
-    Radiation,
-    Subsidence,
-    Frontal,
+    Unknown = 0,
+    Radiation = 1,
+    Subsidence = 2,
+    Frontal = 3,
 }
 
 public enum StabilityClass
 {
-    Stable,
-    Marginal,
-    Capped,
-    Unstable,
-    Explosive,
+    Unknown = 0,
+    Stable = 1,
+    Marginal = 2,
+    Capped = 3,
+    Unstable = 4,
+    Explosive = 5,
 }
 
 public enum CeilingCategory
 {
-    VeryLow,
-    Low,
-    Moderate,
-    High,
-    VeryHigh,
-    Unlimited,
+    Unknown = 0,
+    VeryLow = 1,
+    Low = 2,
+    Moderate = 3,
+    High = 4,
+    VeryHigh = 5,
+    Unlimited = 6,
 }
 
 public sealed record CommuteSafetyResult(Location Location, CommuteLevel Level, ImmutableArray<CommuteHazard> Hazards) : ConditionFeatureResult(Location);
@@ -143,15 +157,15 @@ public sealed record SolarYieldResult(Location Location, double KwhPerKwp, int P
 
 public sealed record ApproachingFrontResult(Location Location, double EstimatedInHours, double PressureDrop, double TemperatureDrop) : ConditionFeatureResult(Location);
 
-public enum SnowDepthLevel { None, Light, Moderate, Heavy, Extreme }
+public enum SnowDepthLevel { Unknown = 0, None = 1, Light = 2, Moderate = 3, Heavy = 4, Extreme = 5 }
 
 public sealed record SnowDepthWatchResult(Location Location, SnowDepthLevel Level, double DepthCm) : ConditionFeatureResult(Location);
 
-public enum SoilMoistureLevel { Dry, Optimal, Wet }
+public enum SoilMoistureLevel { Unknown = 0, Dry = 1, Optimal = 2, Wet = 3 }
 
 public sealed record SoilMoistureResult(Location Location, SoilMoistureLevel Level, double Moisture) : ConditionFeatureResult(Location);
 
-public enum EvapotranspirationLevel { Low, Moderate, High }
+public enum EvapotranspirationLevel { Unknown = 0, Low = 1, Moderate = 2, High = 3 }
 
 public sealed record EvapotranspirationResult(Location Location, EvapotranspirationLevel Level, double DailyMm) : ConditionFeatureResult(Location);
 
@@ -159,7 +173,7 @@ public sealed record RagweedPollenResult(Location Location, double PeakValue) : 
 
 public sealed record GranularAqiResult(Location Location, double? Pm25Aqi, double? Pm10Aqi, double? No2Aqi, double? OzoneAqi, double? So2Aqi) : ConditionFeatureResult(Location);
 
-public enum CurrentStrength { Weak, Moderate, Strong, VeryStrong }
+public enum CurrentStrength { Unknown = 0, Weak = 1, Moderate = 2, Strong = 3, VeryStrong = 4 }
 
 public sealed record OceanCurrentsResult(Location Location, CurrentStrength Strength, double PeakVelocityKmh, double? Direction) : ConditionFeatureResult(Location);
 

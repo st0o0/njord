@@ -2,10 +2,11 @@ namespace Njord.Messages.Polling;
 
 public enum PollWorkerOutcome
 {
-    Planned,
-    Changed,
-    Unchanged,
-    Failed,
+    Unknown = 0,
+    Planned = 1,
+    Changed = 2,
+    Unchanged = 3,
+    Failed = 4,
 }
 
 public sealed record PollWorkerReport(PollTarget Target, PollWorkerOutcome Outcome, PollStateEntry State);

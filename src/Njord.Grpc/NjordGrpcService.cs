@@ -28,6 +28,8 @@ public sealed class NjordGrpcService(
     IEnumerable<IFeatureRule> features,
     ILogger<NjordGrpcService> logger) : Proto.NjordService.NjordServiceBase
 {
+    internal static readonly TimeSpan StreamIdleTimeout = TimeSpan.FromSeconds(90);
+
     private static readonly string _version =
         typeof(NjordGrpcService).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
             ?.InformationalVersion ?? "unknown";
@@ -71,7 +73,7 @@ public sealed class NjordGrpcService(
         await using var ctr = context.CancellationToken.Register(killSwitch.Shutdown).ConfigureAwait(false);
 
         await sourceRef.Source
-            .IdleTimeout(TimeSpan.FromSeconds(90))
+            .IdleTimeout(StreamIdleTimeout)
             .Where(static e => e is not ConsumerKeepAlive)
             .Buffer(128, OverflowStrategy.Backpressure)
             .Select(static e => e.ToProto())
@@ -133,7 +135,7 @@ public sealed class NjordGrpcService(
 
         status.ActiveEnrichments.AddRange(features
             .Where(static rule => rule.Enabled)
-            .Select(static rule => $"{rule.Descriptor.Category}:{rule.Descriptor.Name}")
+            .Select(static rule => $"{rule.Descriptor.Category.ToStatusName()}:{rule.Descriptor.Name}")
             .Order(StringComparer.Ordinal));
         return status;
     }

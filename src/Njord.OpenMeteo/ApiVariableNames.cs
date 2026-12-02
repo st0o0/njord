@@ -16,6 +16,7 @@ public static class ApiVariableNames
 
         private static FrozenDictionary<TEnum, string> Build() =>
             typeof(TEnum).GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(f => f.Name != "Unknown")
                 .ToFrozenDictionary(
                     f => (TEnum)f.GetValue(null)!,
                     f => f.GetCustomAttribute<JsonStringEnumMemberNameAttribute>()?.Name

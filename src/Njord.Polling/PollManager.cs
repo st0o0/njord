@@ -52,12 +52,12 @@ public sealed class PollManager : ReceiveActor, IWithTimers
         }
     }
 
-    private static IReadOnlyDictionary<int, TimeSpan> BuildDomainIntervals(PollingOptions polling, DomainRequirements requirements)
+    private static IReadOnlyDictionary<DomainKind, TimeSpan> BuildDomainIntervals(PollingOptions polling, DomainRequirements requirements)
     {
-        var intervals = new Dictionary<int, TimeSpan>();
+        var intervals = new Dictionary<DomainKind, TimeSpan>();
         foreach (var domain in requirements.RequiredDomains())
         {
-            intervals[(int)domain] = polling.ResolvedInterval(domain);
+            intervals[domain] = polling.ResolvedInterval(domain);
         }
 
         return intervals;

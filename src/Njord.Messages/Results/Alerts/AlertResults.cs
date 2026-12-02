@@ -399,21 +399,24 @@ public sealed record CoastalFloodAlertResult(
 
 public enum UvLevel
 {
-    Moderate,
-    High,
-    VeryHigh,
-    Extreme,
+    Unknown = 0,
+    Moderate = 1,
+    High = 2,
+    VeryHigh = 3,
+    Extreme = 4,
 }
 
 public enum ExposureRisk
 {
-    Frostbite30Minutes,
-    Frostbite10Minutes,
+    Unknown = 0,
+    Frostbite30Minutes = 1,
+    Frostbite10Minutes = 2,
 }
 
 public enum ComfortLevel
 {
-    Muggy,
-    Oppressive,
-    Tropical,
+    Unknown = 0,
+    Muggy = 1,
+    Oppressive = 2,
+    Tropical = 3,
 }

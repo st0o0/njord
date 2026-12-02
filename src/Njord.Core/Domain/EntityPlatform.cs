@@ -2,7 +2,8 @@ namespace Njord.Core.Domain;
 
 public enum EntityPlatform
 {
-    Weather,
-    Sensor,
-    BinarySensor,
+    Unknown = 0,
+    Weather = 1,
+    Sensor = 2,
+    BinarySensor = 3,
 }
