@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Njord.Core;
 using Njord.Grpc.Mapping;
 using Njord.Messages.Results.Conditions;
@@ -62,7 +61,7 @@ public sealed class ConditionValueMappingTests
     }
 
     [Fact]
-    public void Inversion_detection_maps_strength_and_optional_type()
+    public void Inversion_detection_maps_strength_and_type()
     {
         var result = new InversionDetectionConditionResult(_vienna, InversionStrength.Strong, InversionType.Radiation, 8.5, 500.0);
 
@@ -73,16 +72,6 @@ public sealed class ConditionValueMappingTests
             () => Assert.Equal(8.5, value.Extra["temperature_difference_c"]),
             () => Assert.Equal(500.0, value.Extra["boundary_layer_height_m"]),
             () => Assert.Equal((double)InversionType.Radiation, value.Extra["inversion_type"]));
-    }
-
-    [Fact]
-    public void Inversion_detection_omits_null_type()
-    {
-        var result = new InversionDetectionConditionResult(_vienna, InversionStrength.None, null, 1.0, 1200.0);
-
-        var value = result.ToConditionValue();
-
-        Assert.DoesNotContain("inversion_type", value.Extra.Keys);
     }
 
     [Fact]

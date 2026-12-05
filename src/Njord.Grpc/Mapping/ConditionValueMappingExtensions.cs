@@ -75,11 +75,7 @@ internal static class ConditionValueMappingExtensions
                 proto.Extra["state"] = (double)inv.Strength;
                 proto.Extra["temperature_difference_c"] = inv.TemperatureDifferenceC;
                 proto.Extra["boundary_layer_height_m"] = inv.BoundaryLayerHeightM;
-                if (inv.InversionType is { } invType)
-                {
-                    proto.Extra["inversion_type"] = (double)invType;
-                }
-
+                proto.Extra["inversion_type"] = (double)inv.InversionType;
                 break;
             case AtmosphericStabilityConditionResult atm:
                 proto.Extra["state"] = (double)atm.StabilityClass;

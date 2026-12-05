@@ -239,25 +239,6 @@ message ModelStatus {
 }
 
 // ═══════════════════════════════════════
-// Targets
-// ═══════════════════════════════════════
-
-message GetTargetsRequest {}
-
-message GetTargetsResponse {
-  repeated TriggerTarget targets = 1;
-}
-
-message TriggerTarget {
-  string location = 1;
-  google.protobuf.Timestamp next_poll = 4;
-  optional google.protobuf.Timestamp last_change = 5;
-  int32 miss_count = 6;
-  optional int64 cycle_seconds = 7;
-  PollPhase phase = 8;
-}
-
-// ═══════════════════════════════════════
 // Trigger
 // ═══════════════════════════════════════
 
