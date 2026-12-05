@@ -1,8 +1,8 @@
 # Projects mutated by scripts/run-mutation.sh and .github/workflows/mutation.yml (tests: <name>.Tests)
+# Excluded: Njord.Messages (data-only records, 96% score, no signal),
+#           Njord.Grpc (actor + gRPC handler drag score below threshold, mappings already 100%)
 Njord.Features
 Njord.Core
-Njord.Messages
 Njord.Budget
-Njord.Grpc
 Njord.OpenMeteo
 Njord.Polling

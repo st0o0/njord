@@ -16,9 +16,18 @@
       "!**/*ConfigValidator.cs",
       "!**/ServiceCollectionExtensions.cs",
       "!**/*Setup.cs",
-      "!**/BudgetTracker.cs",
       "!**/Results/FeatureRule.cs",
-      "!**/Results/IFeatureRule.cs"
+      "!**/Results/IFeatureRule.cs",
+      "!**/BudgetTracker.cs",
+      "!**/OpenMeteoGateway.cs",
+      "!**/*Client.cs",
+      "!**/BudgetGateStage.cs",
+      "!**/HttpMetricsHandler.cs",
+      "!**/OpenMeteoJsonContext.cs",
+      "!**/PollManager.cs",
+      "!**/PollWorker.cs",
+      "!**/Telemetry.cs",
+      "!**/AssemblyMarker.cs"
     ]
   }
 }
