@@ -68,10 +68,26 @@ public sealed class ConditionValueMappingTests
         var value = result.ToConditionValue();
 
         Assert.Multiple(
+            () => Assert.True(value.Active),
             () => Assert.Equal((double)InversionStrength.Strong, value.Extra["state"]),
             () => Assert.Equal(8.5, value.Extra["temperature_difference_c"]),
             () => Assert.Equal(500.0, value.Extra["boundary_layer_height_m"]),
             () => Assert.Equal((double)InversionType.Radiation, value.Extra["inversion_type"]));
+    }
+
+    [Fact]
+    public void Inversion_detection_none_is_inactive_with_readings()
+    {
+        var result = new InversionDetectionConditionResult(_vienna, InversionStrength.None, InversionType.Unknown, -1.0, 400.0);
+
+        var value = result.ToConditionValue();
+
+        Assert.Multiple(
+            () => Assert.False(value.Active),
+            () => Assert.Equal((double)InversionStrength.None, value.Extra["state"]),
+            () => Assert.Equal(-1.0, value.Extra["temperature_difference_c"]),
+            () => Assert.Equal(400.0, value.Extra["boundary_layer_height_m"]),
+            () => Assert.Equal((double)InversionType.Unknown, value.Extra["inversion_type"]));
     }
 
     [Fact]

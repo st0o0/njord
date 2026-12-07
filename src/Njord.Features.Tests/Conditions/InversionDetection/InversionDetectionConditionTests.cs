@@ -66,15 +66,23 @@ public sealed class InversionDetectionConditionTests
     }
 
     [Fact]
-    public void A_normal_atmosphere_produces_no_result()
+    public void A_normal_atmosphere_returns_none_strength_with_readings()
     {
-        FeatureAssert.NoResult(Eval(10.0, 9.0, 8.0, 400, 10, 1));
+        var result = Assert.IsType<InversionDetectionConditionResult>(Eval(10.0, 9.0, 8.0, 400, 10, 1));
+
+        Assert.Multiple(
+            () => Assert.Equal(InversionStrength.None, result.Strength),
+            () => Assert.Equal(InversionType.Unknown, result.InversionType),
+            () => Assert.Equal(-1.0, result.TemperatureDifferenceC),
+            () => Assert.Equal(400, result.BoundaryLayerHeightM));
     }
 
     [Fact]
-    public void A_deep_boundary_layer_produces_no_result()
+    public void A_deep_boundary_layer_returns_none_strength()
     {
-        FeatureAssert.NoResult(Eval(2.0, 5.0, 5.0, 800, 10, 1));
+        var result = Assert.IsType<InversionDetectionConditionResult>(Eval(2.0, 5.0, 5.0, 800, 10, 1));
+
+        Assert.Equal(InversionStrength.None, result.Strength);
     }
 
     [Theory]

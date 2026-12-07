@@ -7,13 +7,14 @@ internal static class ConditionValueMappingExtensions
 {
     public static Proto.ConditionValue ToConditionValue(this ConditionFeatureResult r)
     {
-        var active = r is not DefaultConditionResult;
-        var proto = new Proto.ConditionValue { Active = active };
-        if (active)
+        if (r is DefaultConditionResult)
         {
-            PopulateExtra(proto, r);
+            return new Proto.ConditionValue { Active = false };
         }
 
+        var active = r is not InversionDetectionConditionResult { Strength: InversionStrength.None };
+        var proto = new Proto.ConditionValue { Active = active };
+        PopulateExtra(proto, r);
         return proto;
     }
 
