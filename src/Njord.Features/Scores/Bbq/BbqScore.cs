@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Shared;
+using Njord.Messages.Alerts;
 using Njord.Messages.Results;
 using Njord.Messages.Results.Scores;
 using Njord.Messages.Stream;
@@ -16,7 +17,8 @@ public sealed class BbqScore(IOptions<BbqConfig> config) : FeatureRule<ForecastI
         Name: "Bbq",
         new DomainRequirements(Forecast: ForecastParams.Precipitation | ForecastParams.Temperature | ForecastParams.WindSpeed
             | ForecastParams.PrecipitationProbability | ForecastParams.CloudCover,
-            OptionalForecast: ForecastParams.IsDay),
+            OptionalForecast: ForecastParams.IsDay,
+            OptionalEnsemble: EnsembleParams.TemperatureSpread),
         EntityMetadata: new EntityMetadata(EntityPlatform.Sensor, Unit: "%"));
 
     public override bool Enabled => config.Value.Enabled;
@@ -34,7 +36,9 @@ public sealed class BbqScore(IOptions<BbqConfig> config) : FeatureRule<ForecastI
         }
 
         var (score, start, length) = Scoring.BestWindow([.. hours.Select(h => ScoreHour(h, cfg))], cfg.GoodHourScore);
-        return new BbqScoreResult(ctx.Location, score, hours[start].ValidFrom, length);
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal;
+        var level = CombinedConfidence.Compute(ConfidenceLevel.Unknown, stabilitySignal);
+        return new BbqScoreResult(ctx.Location, score, hours[start].ValidFrom, length, level, level.ToConfidence());
     }
 
     internal static double ScoreHour(ForecastPoint point, BbqConfig cfg)

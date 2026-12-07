@@ -3,6 +3,7 @@ using Njord.Core.AirQuality;
 using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Shared;
+using Njord.Messages.Alerts;
 using Njord.Messages.Results;
 using Njord.Messages.Results.Scores;
 using Njord.Messages.Stream;
@@ -19,7 +20,8 @@ public sealed class SleepQualityScore(IOptions<SleepQualityConfig> config) : Fea
             Forecast: ForecastParams.Temperature | ForecastParams.Humidity
                 | ForecastParams.WindGusts | ForecastParams.Cape | ForecastParams.Precipitation,
             AirQuality: AirQualityParams.BirchPollen | AirQualityParams.GrassPollen | AirQualityParams.Pm25,
-            OptionalForecast: ForecastParams.ApparentTemperature),
+            OptionalForecast: ForecastParams.ApparentTemperature,
+            OptionalEnsemble: EnsembleParams.TemperatureSpread),
         EntityMetadata: new EntityMetadata(EntityPlatform.Sensor, Unit: "%"));
 
     public override bool Enabled => config.Value.Enabled;
@@ -56,13 +58,15 @@ public sealed class SleepQualityScore(IOptions<SleepQualityConfig> config) : Fea
 
         var score = (int)Math.Round(night.Average());
         var windows = WindowScanner.Scan(preSleep, cfg.MinWindowScore, cfg.MinWindowHours, cfg.MaxWindows);
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal;
+        var level = CombinedConfidence.Compute(ConfidenceLevel.Unknown, stabilitySignal);
         if (windows.Count == 0)
         {
-            return new SleepQualityScoreResult(ctx.Location, score, firstNight ?? ctx.Now, 0);
+            return new SleepQualityScoreResult(ctx.Location, score, firstNight ?? ctx.Now, 0, level, level.ToConfidence());
         }
 
         var best = windows[0];
-        return new SleepQualityScoreResult(ctx.Location, score, best.Start, (int)(best.End - best.Start).TotalHours)
+        return new SleepQualityScoreResult(ctx.Location, score, best.Start, (int)(best.End - best.Start).TotalHours, level, level.ToConfidence())
         {
             Windows = windows,
         };

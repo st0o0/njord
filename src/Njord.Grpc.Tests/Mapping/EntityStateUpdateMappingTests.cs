@@ -36,7 +36,7 @@ public sealed class EntityStateUpdateMappingTests
     [Fact]
     public void Score_dispatches()
     {
-        var result = new BbqScoreResult(_vienna, 80, _updatedAt, 3);
+        var result = new BbqScoreResult(_vienna, 80, _updatedAt, 3, DomainConfidenceLevel.Medium, 50.0);
 
         Assert.Equal(Proto.EntityStateUpdate.ValueOneofCase.Score, result.ToEntityStateUpdate("e", _updatedAt).ValueCase);
     }

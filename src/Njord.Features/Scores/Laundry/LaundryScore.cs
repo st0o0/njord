@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Shared;
+using Njord.Messages.Alerts;
 using Njord.Messages.Results;
 using Njord.Messages.Results.Scores;
 using Njord.Messages.Stream;
@@ -16,7 +17,8 @@ public sealed class LaundryScore(IOptions<LaundryConfig> config) : FeatureRule<F
         Name: "Laundry",
         new DomainRequirements(Forecast: ForecastParams.Precipitation | ForecastParams.Temperature | ForecastParams.Humidity
             | ForecastParams.WindSpeed | ForecastParams.PrecipitationProbability | ForecastParams.CloudCover,
-        OptionalForecast: ForecastParams.SunshineDuration | ForecastParams.IsDay),
+        OptionalForecast: ForecastParams.SunshineDuration | ForecastParams.IsDay,
+        OptionalEnsemble: EnsembleParams.TemperatureSpread),
         EntityMetadata: new EntityMetadata(EntityPlatform.Sensor, Unit: "%"));
 
     public override bool Enabled => config.Value.Enabled;
@@ -39,15 +41,17 @@ public sealed class LaundryScore(IOptions<LaundryConfig> config) : FeatureRule<F
             cfg.MinWindowScore,
             cfg.MinWindowHours,
             cfg.MaxWindows);
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal;
+        var level = CombinedConfidence.Compute(ConfidenceLevel.Unknown, stabilitySignal);
         var (start, length) = Scoring.LongestRun([.. scores.Select(score => score >= cfg.GoodHourScore)]);
         if (length == 0)
         {
             var bestIndex = scores.IndexOf(scores.Max());
-            return new LaundryScoreResult(ctx.Location, (int)Math.Round(scores[bestIndex]), hours[bestIndex].ValidFrom, 0) { Windows = windows };
+            return new LaundryScoreResult(ctx.Location, (int)Math.Round(scores[bestIndex]), hours[bestIndex].ValidFrom, 0, level, level.ToConfidence()) { Windows = windows };
         }
 
         var windowScore = scores.Skip(start).Take(length).Average();
-        return new LaundryScoreResult(ctx.Location, (int)Math.Round(windowScore), hours[start].ValidFrom, length) { Windows = windows };
+        return new LaundryScoreResult(ctx.Location, (int)Math.Round(windowScore), hours[start].ValidFrom, length, level, level.ToConfidence()) { Windows = windows };
     }
 
     internal static double ScoreHour(ForecastPoint point, LaundryConfig cfg)

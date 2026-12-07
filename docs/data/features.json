@@ -1501,5 +1501,56 @@
     "domains": ["Flood"],
     "floodParams": ["DischargeMean"],
     "options": []
+  },
+  {
+    "key": "OutdoorDay",
+    "name": "OutdoorDay",
+    "category": "Lifestyle",
+    "output": "Score",
+    "description": "Multi-domain outdoor day assessment combining weather, air quality and forecast confidence",
+    "longDescription": "Evaluates outdoor conditions by correlating temperature, humidity, wind, precipitation, UV, air quality (PM2.5, pollen), and forecast confidence. Identifies the best contiguous window of hours for outdoor activity.",
+    "entities": ["sensor.{location}_outdoor_day"],
+    "automationExample": "Schedule outdoor activities during the best window when the score is above 70",
+    "enabledByDefault": false,
+    "domains": ["Forecast", "AirQuality"],
+    "weatherParams": ["Temperature", "Humidity", "WindSpeed", "Precipitation", "PrecipitationProbability", "UvIndex", "CloudCover"],
+    "airQualityParams": ["Pm25", "BirchPollen"],
+    "options": [
+      { "name": "WindowHours", "type": "number", "default": 4, "description": "Width of the best-window search in hours" }
+    ]
+  },
+  {
+    "key": "GardenCare",
+    "name": "GardenCare",
+    "category": "Lifestyle",
+    "output": "Score",
+    "description": "Multi-domain garden care assessment for optimal planting, watering and outdoor work",
+    "longDescription": "Evaluates gardening conditions by correlating soil moisture, evapotranspiration, temperature, humidity, wind, precipitation, and air quality. Identifies the best contiguous window of dry hours suitable for garden work.",
+    "entities": ["sensor.{location}_garden_care"],
+    "automationExample": "Notify when garden care score is above 60 and best window starts within 2 hours",
+    "enabledByDefault": false,
+    "domains": ["Forecast", "AirQuality"],
+    "weatherParams": ["Temperature", "Humidity", "WindSpeed", "Precipitation", "SoilMoisture0To1Cm", "Evapotranspiration"],
+    "airQualityParams": ["Pm25"],
+    "options": [
+      { "name": "WindowHours", "type": "number", "default": 4, "description": "Width of the best-window search in hours" }
+    ]
+  },
+  {
+    "key": "ExerciseWindow",
+    "name": "ExerciseWindow",
+    "category": "Lifestyle",
+    "output": "Score",
+    "description": "Multi-domain exercise window assessment optimized for outdoor sports",
+    "longDescription": "Evaluates exercise conditions by correlating apparent temperature (10-22 C ideal for sport), air quality, precipitation risk, UV exposure, and wind comfort. Optionally includes marine data for coastal activity bonus when seas are calm.",
+    "entities": ["sensor.{location}_exercise_window"],
+    "automationExample": "Schedule morning run notification when exercise window score is above 70",
+    "enabledByDefault": false,
+    "domains": ["Forecast", "AirQuality"],
+    "weatherParams": ["Temperature", "ApparentTemperature", "Humidity", "WindSpeed", "Precipitation", "UvIndex"],
+    "airQualityParams": ["Pm25"],
+    "options": [
+      { "name": "WindowHours", "type": "number", "default": 4, "description": "Width of the best-window search in hours" }
+    ]
   }
 ]

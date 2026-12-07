@@ -3,6 +3,7 @@ using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Core.Marine;
 using Njord.Features.Conditions.Shared;
+using Njord.Messages.Alerts;
 using Njord.Messages.Results;
 using Njord.Messages.Results.Scores;
 using Njord.Messages.Stream;
@@ -33,6 +34,8 @@ public sealed class SurfConditions(IOptions<SurfConditionsConfig> config) : Feat
             return null;
         }
 
-        return new SurfConditionsResult(ctx.Location, surf.Score, surf.ValidFrom, 0);
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.WindSpeed).Signal;
+        var level = CombinedConfidence.Compute(ConfidenceLevel.Unknown, stabilitySignal);
+        return new SurfConditionsResult(ctx.Location, surf.Score, surf.ValidFrom, 0, level, level.ToConfidence());
     }
 }

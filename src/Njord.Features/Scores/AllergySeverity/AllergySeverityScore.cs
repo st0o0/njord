@@ -3,6 +3,7 @@ using Njord.Core.AirQuality;
 using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Shared;
+using Njord.Messages.Alerts;
 using Njord.Messages.Results;
 using Njord.Messages.Results.Scores;
 using Njord.Messages.Stream;
@@ -17,7 +18,8 @@ public sealed class AllergySeverityScore(IOptions<AllergySeverityConfig> config)
         Name: "AllergySeverity",
         new DomainRequirements(
             Forecast: ForecastParams.WindSpeed | ForecastParams.Humidity | ForecastParams.Rain | ForecastParams.BoundaryLayerHeight,
-            AirQuality: AirQualityParams.BirchPollen | AirQualityParams.GrassPollen | AirQualityParams.Alder | AirQualityParams.Mugwort),
+            AirQuality: AirQualityParams.BirchPollen | AirQualityParams.GrassPollen | AirQualityParams.Alder | AirQualityParams.Mugwort,
+            OptionalEnsemble: EnsembleParams.TemperatureSpread),
         EntityMetadata: new EntityMetadata(EntityPlatform.Sensor, Unit: "%"));
 
     public override bool Enabled => config.Value.Enabled;
@@ -56,14 +58,16 @@ public sealed class AllergySeverityScore(IOptions<AllergySeverityConfig> config)
             cfg.MinWindowHours,
             cfg.MaxWindows);
         var peak = (int)Math.Round(severities.Max(s => s.Severity));
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal;
+        var level = CombinedConfidence.Compute(ConfidenceLevel.Unknown, stabilitySignal);
         var (start, length) = Scoring.LongestRun([.. goodness.Select(g => g >= cfg.GoodHourScore)]);
         if (length == 0)
         {
             var bestIndex = goodness.IndexOf(goodness.Max());
-            return new AllergySeverityScoreResult(ctx.Location, peak, severities[bestIndex].Time, 0) { Windows = windows };
+            return new AllergySeverityScoreResult(ctx.Location, peak, severities[bestIndex].Time, 0, level, level.ToConfidence()) { Windows = windows };
         }
 
-        return new AllergySeverityScoreResult(ctx.Location, peak, severities[start].Time, length) { Windows = windows };
+        return new AllergySeverityScoreResult(ctx.Location, peak, severities[start].Time, length, level, level.ToConfidence()) { Windows = windows };
     }
 
     private static double? Severity(AllergySeverityConfig cfg, AirQualityPoint air, ForecastPoint weather, ForecastPoint? previous)

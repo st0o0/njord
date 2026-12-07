@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Shared;
+using Njord.Messages.Alerts;
 using Njord.Messages.Results;
 using Njord.Messages.Results.Scores;
 using Njord.Messages.Stream;
@@ -15,7 +16,8 @@ public sealed class SprayWindowScore(IOptions<SprayWindowConfig> config) : Featu
         FeatureCategory.Lifestyle,
         Name: "SprayWindow",
         new DomainRequirements(Forecast: ForecastParams.WindSpeed | ForecastParams.Rain
-            | ForecastParams.PrecipitationProbability | ForecastParams.Temperature | ForecastParams.Humidity),
+            | ForecastParams.PrecipitationProbability | ForecastParams.Temperature | ForecastParams.Humidity,
+            OptionalEnsemble: EnsembleParams.WindSpeedSpread),
         EntityMetadata: new EntityMetadata(EntityPlatform.Sensor, Unit: "%"));
 
     public override bool Enabled => config.Value.Enabled;
@@ -34,14 +36,16 @@ public sealed class SprayWindowScore(IOptions<SprayWindowConfig> config) : Featu
         var options = config.Value;
         var scores = hours.Select((_, i) => ScoreHour(hours, i, options)).ToList();
         var windows = WindowScanner.Scan(scores, options.MinWindowScore, options.MinWindowHours, options.MaxWindows);
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.WindSpeed).Signal;
+        var level = CombinedConfidence.Compute(ConfidenceLevel.Unknown, stabilitySignal);
         if (windows.Count > 0)
         {
             var best = windows.OrderByDescending(window => window.Score).ThenBy(window => window.Start).First();
-            return new SprayWindowScoreResult(ctx.Location, best.Score, best.Start, (int)(best.End - best.Start).TotalHours) { Windows = windows };
+            return new SprayWindowScoreResult(ctx.Location, best.Score, best.Start, (int)(best.End - best.Start).TotalHours, level, level.ToConfidence()) { Windows = windows };
         }
 
         var top = scores.MaxBy(score => score.Score)!;
-        return new SprayWindowScoreResult(ctx.Location, (int)Math.Round(top.Score), top.Time, 0) { Windows = windows };
+        return new SprayWindowScoreResult(ctx.Location, (int)Math.Round(top.Score), top.Time, 0, level, level.ToConfidence()) { Windows = windows };
     }
 
     private static HourlyScore ScoreHour(IReadOnlyList<ForecastPoint> hours, int index, SprayWindowConfig options)

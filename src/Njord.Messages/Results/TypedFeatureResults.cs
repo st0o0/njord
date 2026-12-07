@@ -18,7 +18,9 @@ public abstract record ScoreFeatureResult(
     Location Location,
     int Score,
     DateTimeOffset BestStart,
-    int BestHours) : FeatureResult(Location)
+    int BestHours,
+    ConfidenceLevel Level = ConfidenceLevel.Medium,
+    double Confidence = 50.0) : FeatureResult(Location)
 {
     public IReadOnlyList<ActivityWindow> Windows { get; init; } = [];
 }

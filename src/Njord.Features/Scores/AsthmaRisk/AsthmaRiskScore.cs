@@ -3,6 +3,7 @@ using Njord.Core.AirQuality;
 using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Shared;
+using Njord.Messages.Alerts;
 using Njord.Messages.Results;
 using Njord.Messages.Results.Scores;
 using Njord.Messages.Stream;
@@ -17,7 +18,8 @@ public sealed class AsthmaRiskScore(IOptions<AsthmaRiskConfig> config) : Feature
         Name: "AsthmaRisk",
         new DomainRequirements(
             Forecast: ForecastParams.Temperature | ForecastParams.Humidity | ForecastParams.BoundaryLayerHeight,
-            AirQuality: AirQualityParams.Pm25 | AirQualityParams.Ozone | AirQualityParams.BirchPollen | AirQualityParams.GrassPollen),
+            AirQuality: AirQualityParams.Pm25 | AirQualityParams.Ozone | AirQualityParams.BirchPollen | AirQualityParams.GrassPollen,
+            OptionalEnsemble: EnsembleParams.TemperatureSpread),
         EntityMetadata: new EntityMetadata(EntityPlatform.Sensor, Unit: "%"));
 
     public override bool Enabled => config.Value.Enabled;
@@ -56,14 +58,16 @@ public sealed class AsthmaRiskScore(IOptions<AsthmaRiskConfig> config) : Feature
             cfg.MinWindowHours,
             cfg.MaxWindows);
         var peak = (int)Math.Round(risks.Max(r => r.Risk));
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal;
+        var level = CombinedConfidence.Compute(ConfidenceLevel.Unknown, stabilitySignal);
         var (start, length) = Scoring.LongestRun([.. goodness.Select(g => g >= cfg.GoodHourScore)]);
         if (length == 0)
         {
             var bestIndex = goodness.IndexOf(goodness.Max());
-            return new AsthmaRiskScoreResult(ctx.Location, peak, risks[bestIndex].Time, 0) { Windows = windows };
+            return new AsthmaRiskScoreResult(ctx.Location, peak, risks[bestIndex].Time, 0, level, level.ToConfidence()) { Windows = windows };
         }
 
-        return new AsthmaRiskScoreResult(ctx.Location, peak, risks[start].Time, length) { Windows = windows };
+        return new AsthmaRiskScoreResult(ctx.Location, peak, risks[start].Time, length, level, level.ToConfidence()) { Windows = windows };
     }
 
     private static double? Risk(AsthmaRiskConfig cfg, AirQualityPoint air, ForecastPoint weather, ForecastPoint? earlier)

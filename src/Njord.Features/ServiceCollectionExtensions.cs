@@ -85,8 +85,11 @@ using Njord.Features.Observations.WindGusts;
 using Njord.Features.Scores.AllergySeverity;
 using Njord.Features.Scores.AsthmaRisk;
 using Njord.Features.Scores.Bbq;
+using Njord.Features.Scores.ExerciseWindow;
+using Njord.Features.Scores.GardenCare;
 using Njord.Features.Scores.Laundry;
 using Njord.Features.Scores.Outdoor;
+using Njord.Features.Scores.OutdoorDay;
 using Njord.Features.Scores.SleepQuality;
 using Njord.Features.Scores.SprayWindow;
 using Njord.Features.Trends.ConfidenceTrend;
@@ -157,6 +160,9 @@ public static class ServiceCollectionExtensions
         services.AddFeature<AsthmaRiskScore, AsthmaRiskConfig, AsthmaRiskConfigValidator>();
         services.AddFeature<BbqScore, BbqConfig, BbqConfigValidator>();
         services.AddFeature<LaundryScore, LaundryConfig, LaundryConfigValidator>();
+        services.AddFeature<ExerciseWindowScore, ExerciseWindowConfig>();
+        services.AddFeature<GardenCareScore, GardenCareConfig>();
+        services.AddFeature<OutdoorDayScore, OutdoorDayConfig>();
         services.AddFeature<OutdoorScore, OutdoorConfig, OutdoorConfigValidator>();
         services.AddFeature<SleepQualityScore, SleepQualityConfig, SleepQualityConfigValidator>();
 

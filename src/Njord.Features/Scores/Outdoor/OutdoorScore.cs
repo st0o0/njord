@@ -3,6 +3,7 @@ using Njord.Core.AirQuality;
 using Njord.Core.Domain;
 using Njord.Core.Forecast;
 using Njord.Features.Shared;
+using Njord.Messages.Alerts;
 using Njord.Messages.Results;
 using Njord.Messages.Results.Scores;
 using Njord.Messages.Stream;
@@ -20,6 +21,7 @@ public sealed class OutdoorScore(IOptions<OutdoorConfig> config) : FeatureRule<F
             | ForecastParams.WindSpeed | ForecastParams.CloudCover,
         AirQuality: AirQualityParams.Pm25,
         OptionalForecast: ForecastParams.UvIndex | ForecastParams.IsDay,
+        OptionalEnsemble: EnsembleParams.TemperatureSpread,
         OptionalAirQuality: AirQualityParams.BirchPollen | AirQualityParams.GrassPollen
             | AirQualityParams.Alder | AirQualityParams.Mugwort),
         EntityMetadata: new EntityMetadata(EntityPlatform.Sensor, Unit: "%"));
@@ -42,7 +44,9 @@ public sealed class OutdoorScore(IOptions<OutdoorConfig> config) : FeatureRule<F
         }
 
         var (score, start, length) = Scoring.BestWindow([.. hours.Select(pair => ScoreHour(pair.Point, pair.Air!, cfg))], cfg.GoodHourScore);
-        return new OutdoorScoreResult(ctx.Location, score, hours[start].Point.ValidFrom, length);
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal;
+        var level = CombinedConfidence.Compute(ConfidenceLevel.Unknown, stabilitySignal);
+        return new OutdoorScoreResult(ctx.Location, score, hours[start].Point.ValidFrom, length, level, level.ToConfidence());
     }
 
     internal static double ScoreHour(ForecastPoint weather, AirQualityPoint air, OutdoorConfig cfg)
