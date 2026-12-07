@@ -1,0 +1,51 @@
+blueprint:
+  name: "njord: Confidence-Gated Alert"
+  description: >
+    Triggers an action only when a njord weather alert activates with
+    confidence above a configurable threshold. This prevents automations
+    from firing on low-confidence alerts where the forecast is uncertain
+    or unstable. Requires njord 0.6+ and ha-njord 0.6+.
+  domain: automation
+  input:
+    alert_entity:
+      name: Alert Entity
+      description: >
+        A njord alert binary sensor (e.g. binary_sensor.njord_vienna_frost).
+      selector:
+        entity:
+          domain: binary_sensor
+    confidence_threshold:
+      name: Confidence Threshold
+      description: >
+        Minimum confidence (0-100) required to trigger the action.
+        Higher values mean only well-supported alerts fire.
+      default: 70
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+          mode: slider
+    action:
+      name: Action
+      description: The action to run when a high-confidence alert fires.
+      selector:
+        action: {}
+
+variables:
+  threshold: !input confidence_threshold
+
+trigger:
+  - platform: state
+    entity_id: !input alert_entity
+    to: "on"
+
+condition:
+  - condition: template
+    value_template: >
+      {{ state_attr(trigger.entity_id, 'confidence') | float(0) >= threshold }}
+
+action:
+  - choose: []
+    default: !input action

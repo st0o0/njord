@@ -1,0 +1,105 @@
+blueprint:
+  name: "njord: Daily Weather Planner"
+  description: >
+    Sends a morning notification summarizing the day's composite weather
+    scores and best activity windows from njord. Configure which score
+    entities to include and the notification time.
+    Requires njord 0.6+ with composite scores enabled and ha-njord 0.6+.
+  domain: automation
+  input:
+    notify_service:
+      name: Notification Service
+      description: >
+        The notification service to use (e.g. notify.mobile_app_phone).
+      selector:
+        text: {}
+    outdoor_entity:
+      name: Outdoor Day Entity
+      description: >
+        The njord OutdoorDay score sensor. Leave empty to skip.
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+    garden_entity:
+      name: Garden Care Entity
+      description: >
+        The njord GardenCare score sensor. Leave empty to skip.
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+    exercise_entity:
+      name: Exercise Window Entity
+      description: >
+        The njord ExerciseWindow score sensor. Leave empty to skip.
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+    notification_time:
+      name: Notification Time
+      description: When to send the daily summary.
+      default: "07:00:00"
+      selector:
+        time: {}
+
+variables:
+  outdoor_eid: !input outdoor_entity
+  garden_eid: !input garden_entity
+  exercise_eid: !input exercise_entity
+
+trigger:
+  - platform: time
+    at: !input notification_time
+
+condition:
+  - condition: template
+    value_template: >
+      {{ outdoor_eid not in ['', None]
+         or garden_eid not in ['', None]
+         or exercise_eid not in ['', None] }}
+
+action:
+  - service: !input notify_service
+    data:
+      title: "njord Daily Weather Planner"
+      message: >
+        {% set sections = [] %}
+        {% if outdoor_eid not in ['', None] %}
+          {% set score = states(outdoor_eid) | int(0) %}
+          {% set window = state_attr(outdoor_eid, 'best_start') | default('') %}
+          {% set hours = state_attr(outdoor_eid, 'best_hours') | int(0) %}
+          {% set conf = state_attr(outdoor_eid, 'confidence_level') | default('?') %}
+          {% set line = 'Outdoor: ' ~ score ~ '/100' %}
+          {% if window not in ['', None, 'unknown'] %}
+            {% set line = line ~ ' | Window: ' ~ window[:16] ~ ' (' ~ hours ~ 'h)' %}
+          {% endif %}
+          {% set line = line ~ ' [' ~ conf ~ ']' %}
+          {% set sections = sections + [line] %}
+        {% endif %}
+        {% if garden_eid not in ['', None] %}
+          {% set score = states(garden_eid) | int(0) %}
+          {% set window = state_attr(garden_eid, 'best_start') | default('') %}
+          {% set hours = state_attr(garden_eid, 'best_hours') | int(0) %}
+          {% set conf = state_attr(garden_eid, 'confidence_level') | default('?') %}
+          {% set line = 'Garden: ' ~ score ~ '/100' %}
+          {% if window not in ['', None, 'unknown'] %}
+            {% set line = line ~ ' | Window: ' ~ window[:16] ~ ' (' ~ hours ~ 'h)' %}
+          {% endif %}
+          {% set line = line ~ ' [' ~ conf ~ ']' %}
+          {% set sections = sections + [line] %}
+        {% endif %}
+        {% if exercise_eid not in ['', None] %}
+          {% set score = states(exercise_eid) | int(0) %}
+          {% set window = state_attr(exercise_eid, 'best_start') | default('') %}
+          {% set hours = state_attr(exercise_eid, 'best_hours') | int(0) %}
+          {% set conf = state_attr(exercise_eid, 'confidence_level') | default('?') %}
+          {% set line = 'Exercise: ' ~ score ~ '/100' %}
+          {% if window not in ['', None, 'unknown'] %}
+            {% set line = line ~ ' | Window: ' ~ window[:16] ~ ' (' ~ hours ~ 'h)' %}
+          {% endif %}
+          {% set line = line ~ ' [' ~ conf ~ ']' %}
+          {% set sections = sections + [line] %}
+        {% endif %}
+        {{ sections | join('\n') }}

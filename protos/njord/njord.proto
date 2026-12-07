@@ -152,6 +152,8 @@ message ScoreValue {
   int32 score = 1;
   google.protobuf.Timestamp best_start = 2;
   int32 best_hours = 3;
+  double confidence = 4;
+  ConfidenceLevel confidence_level = 5;
 }
 
 message ConditionValue {

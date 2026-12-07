@@ -15,6 +15,7 @@ export default withLikeC4({ likec4: { source: './likec4', height: '460px' } }, d
       { text: 'Home Assistant', link: '/home-assistant/' },
       { text: 'Config', link: '/configuration/' },
       { text: 'Builder', link: '/builder' },
+      { text: 'Blueprints', link: '/blueprints/' },
       { text: 'Developers', link: '/development/' },
     ],
 
@@ -67,6 +68,16 @@ export default withLikeC4({ likec4: { source: './likec4', height: '460px' } }, d
       {
         items: [
           { text: 'Attribution', link: '/attribution' },
+        ],
+      },
+      {
+        text: 'Blueprints',
+        items: [
+          { text: 'Overview', link: '/blueprints/' },
+          { text: 'Confidence-Gated Alert', link: '/blueprints/confidence-gated-alert' },
+          { text: 'Weather Window Scheduler', link: '/blueprints/weather-window-scheduler' },
+          { text: 'Stability Guard', link: '/blueprints/stability-guard' },
+          { text: 'Day Planner', link: '/blueprints/day-planner' },
         ],
       },
       {

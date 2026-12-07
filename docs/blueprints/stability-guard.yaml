@@ -1,0 +1,84 @@
+blueprint:
+  name: "njord: Forecast Stability Guard"
+  description: >
+    Wraps an action with a forecast stability check. When the trigger entity
+    changes state, this blueprint checks the njord ForecastStability sensor.
+    If the forecast is stable or drifting the action runs immediately.
+    If volatile, it waits and re-checks until the forecast stabilizes or the
+    maximum wait time is reached.
+    Requires njord 0.6+ with ForecastStability enabled and ha-njord 0.6+.
+  domain: automation
+  input:
+    stability_entity:
+      name: Stability Entity
+      description: >
+        The njord ForecastStability sensor
+        (e.g. sensor.njord_vienna_forecast_stability).
+      selector:
+        entity:
+          domain: sensor
+    trigger_entity:
+      name: Trigger Entity
+      description: >
+        The entity whose state change should trigger the guarded action
+        (e.g. a njord alert binary sensor).
+      selector:
+        entity: {}
+    trigger_state:
+      name: Trigger State
+      description: >
+        The state value that triggers the action (e.g. "on" for alerts).
+      default: "on"
+      selector:
+        text: {}
+    max_wait_minutes:
+      name: Maximum Wait
+      description: >
+        How long to wait (in minutes) for a volatile forecast to stabilize
+        before giving up. Checked every 30 minutes.
+      default: 120
+      selector:
+        number:
+          min: 30
+          max: 360
+          step: 30
+          unit_of_measurement: min
+          mode: slider
+    action:
+      name: Action
+      description: The action to run once the forecast is stable enough.
+      selector:
+        action: {}
+
+variables:
+  stability_eid: !input stability_entity
+  max_wait: !input max_wait_minutes
+
+trigger:
+  - platform: state
+    entity_id: !input trigger_entity
+    to: !input trigger_state
+
+action:
+  - if:
+      - condition: template
+        value_template: >
+          {{ states(stability_eid) in ['stable', 'drifting'] }}
+    then:
+      - choose: []
+        default: !input action
+    else:
+      - repeat:
+          count: "{{ (max_wait / 30) | int(4) }}"
+          sequence:
+            - delay:
+                minutes: 30
+            - if:
+                - condition: template
+                  value_template: >
+                    {{ states(stability_eid) in ['stable', 'drifting'] }}
+              then:
+                - choose: []
+                  default: !input action
+                - stop: "Forecast stabilized, action executed."
+      - stop: "Forecast remained volatile past maximum wait time."

@@ -1,4 +1,5 @@
 using Njord.Core;
+using Njord.Core.Domain;
 using Njord.Grpc.Mapping;
 using Njord.Messages.Results.Trends;
 
@@ -53,5 +54,24 @@ public sealed class TrendValueMappingTests
         Assert.False(proto.Extra.ContainsKey("peak_type"));
         Assert.False(proto.Extra.ContainsKey("peak_time"));
         Assert.Equal((double)PollenTrendDirection.Falling, proto.Extra["birch"]);
+    }
+
+    [Fact]
+    public void Forecast_stability_maps_overall_and_variables()
+    {
+        var variables = new Dictionary<string, VariableStability>
+        {
+            ["Temperature"] = new(StabilitySignal.Stable, 0.3),
+            ["WindSpeed"] = new(StabilitySignal.Drifting, 1.2),
+        };
+        var result = new ForecastStabilityResult(_vienna, StabilitySignal.Drifting, variables, 14);
+
+        var proto = result.ToTrendValue();
+
+        Assert.Multiple(
+            () => Assert.Equal((double)StabilitySignal.Drifting, proto.Extra["overall"]),
+            () => Assert.Equal(14.0, proto.Extra["tracked_count"]),
+            () => Assert.Equal((double)StabilitySignal.Stable, proto.Extra["var_temperature"]),
+            () => Assert.Equal((double)StabilitySignal.Drifting, proto.Extra["var_windspeed"]));
     }
 }
