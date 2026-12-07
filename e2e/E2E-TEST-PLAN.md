@@ -2,7 +2,8 @@
 
 Agent-orchestrated end-to-end test against a real Docker stack.
 gRPC + REST. Real Open-Meteo API. 6 domains (Forecast, Ensemble, AirQuality, Flood, Marine, Seasonal),
-30 alert types, 23 observation sensors, lifestyle features, multi-model weather comparison.
+30 alert types, 23 observation sensors, 3 composite scores, forecast stability,
+confidence signals, lifestyle features, multi-model weather comparison.
 
 ## Section Index
 
@@ -17,6 +18,9 @@ gRPC + REST. Real Open-Meteo API. 6 domains (Forecast, Ensemble, AirQuality, Flo
 | S6 | Domain Data: Flood | 3 | Haiku #1 |
 | S7 | Alert Binary Sensors | 4 | Haiku #2 |
 | S7b | Score Sensors | 4 | Haiku #2 |
+| S7d | Composite Score Sensors | 4 | Haiku #2 |
+| S7e | Forecast Stability | 3 | Haiku #2 |
+| S7f | Alert Confidence Attributes | 3 | Haiku #2 |
 | S7c | Condition Sensors | 6 | Haiku #2 |
 | S8 | gRPC: GetManifest + GetStatus | 2 | Haiku #2 |
 | S9 | gRPC: Subscribe | 2 | Haiku #2 |
@@ -26,7 +30,7 @@ gRPC + REST. Real Open-Meteo API. 6 domains (Forecast, Ensemble, AirQuality, Flo
 | S13 | Multi-Cycle: TriggerPoll × 2 | 4 | Opus |
 | S14 | Budget Tracking | 3 | Opus |
 | S15 | Teardown | 3 | Opus |
-| | **Total** | **~70** | |
+| | **Total** | **~80** | |
 
 ---
 
@@ -41,12 +45,12 @@ gRPC + REST. Real Open-Meteo API. 6 domains (Forecast, Ensemble, AirQuality, Flo
 
 - **Location:** Barcelona (explicit coordinates 41.3874 / 2.1686 in the compose file, coastal for full Marine coverage)
 - **Weather:** ForecastDays=4, 3 ensemble models (`ecmwf_ifs025_ensemble_mean`, `ecmwf_aifs025_ensemble_mean`, `ukmo_global_ensemble_mean_20km`)
-- **Features:** ALL enabled (87 feature toggles: 64 regular + 23 observations; `HeatPumpCop` with `TargetTemperature=35`)
+- **Features:** ALL enabled (93 feature toggles: 68 regular + 23 observations + ForecastStability + OutdoorDay + GardenCare + ExerciseWindow; `HeatPumpCop` with `TargetTemperature=35`)
 - **Resolved domains:** Forecast, AirQuality, Marine, Seasonal (Flood does not resolve for coastal Barcelona)
 
 ### Expected Entities
 
-Derived from config: 1 location (Barcelona), all 87 features enabled, 3 ensemble models.
+Derived from config: 1 location (Barcelona), all 93 features enabled, 3 ensemble models.
 Actual count is data-dependent: features that return null produce no entity.
 
 | Platform | Count | Pattern | Notes |
@@ -54,12 +58,13 @@ Actual count is data-dependent: features that return null produce no entity.
 | weather | 4 | `weather.barcelona` + 3 model entities | 1 primary (best_match) + 1 per ensemble model |
 | sensor (observations) | ~23 | `barcelona_*_observation` | One per observation feature; AQ, marine, flood, forecast observations |
 | sensor (lifestyle) | ~30 | `barcelona_commute`, `barcelona_exercise`, `barcelona_bbq`, `barcelona_laundry`, `barcelona_outdoor`, `barcelona_solar_yield`, `barcelona_surf`, `barcelona_ventilation`, `barcelona_night_ventilation`, `barcelona_gardening`, `barcelona_confidence_trend`, `barcelona_front_approaching`, `barcelona_pollen_trend`, `barcelona_ragweed_pollen`, `barcelona_granular_aqi`, `barcelona_elevated_wind`, `barcelona_ocean_currents`, `barcelona_snow_depth_watch`, `barcelona_soil_moisture`, `barcelona_evapotranspiration`, `barcelona_growing_degree`, `barcelona_flood_timeline`, `barcelona_ensemble_model_comparison`, `barcelona_forecast_model_comparison`, `barcelona_seasonal_outlook`, ... | Data-dependent; some produce null and no entity appears |
-| sensor (scores) | 4 | `barcelona_allergy_severity`, `barcelona_sleep_quality`, `barcelona_asthma_risk`, `barcelona_spray_window` | Score sensors 0-100 |
+| sensor (scores) | 7 | `barcelona_allergy_severity`, `barcelona_sleep_quality`, `barcelona_asthma_risk`, `barcelona_spray_window`, `barcelona_outdoor_day`, `barcelona_garden_care`, `barcelona_exercise_window` | Score sensors 0-100 |
+| sensor (trends) | 1 | `barcelona_forecast_stability` | ForecastStability: overall stability signal |
 | sensor (conditions) | 6 | `barcelona_heat_pump_cop`, `barcelona_irrigation_need`, `barcelona_frost_depth`, `barcelona_inversion_detection`, `barcelona_atmospheric_stability`, `barcelona_cloud_ceiling` | Condition sensors with typed values in `extra` map |
 | sensor (server) | 4 | `server_monthly_usage`, `server_daily_usage`, `server_version`, `server_uptime` | Global diagnostics |
 | binary_sensor (alerts) | 30 | `barcelona_{frost,heat,storm,...}` | No `_alert` suffix. Incl. `compound_heat_stress`, `migraine_risk`, `fire_risk`, `coastal_flood`, `pollen_blast`, `smog_risk`, `shower` |
 | button | 1 | `button.server_trigger_poll` | Global manual poll trigger |
-| **Total** | **~97** | | Updated 2026-11-10. Entity count is data-dependent. Flood does not resolve for coastal Barcelona. |
+| **Total** | **~101** | | Updated 2026-12-07. Entity count is data-dependent. Flood does not resolve for coastal Barcelona. |
 
 ---
 
@@ -96,7 +101,7 @@ Try claude-in-chrome first, API fallback if extension unavailable.
 ## S3 — Entity Registration
 
 1. Poll `/api/states` until weather entity appears (5s interval, 120s timeout)
-2. Count entities matching njord platform: expect ~97 (data-dependent)
+2. Count entities matching njord platform: expect ~101 (data-dependent)
 3. Verify `weather.barcelona` exists with state in HA condition list
 4. Verify at least 1 observation sensor exists (pattern: `sensor.barcelona_*_observation`)
 5. Verify at least 1 alert binary_sensor exists (pattern: `binary_sensor.barcelona_*`)
@@ -155,6 +160,38 @@ After S3 completes, spawn three subagents in a single message.
 
 ---
 
+## S7d — Composite Score Sensors (Haiku #2)
+
+Phase 2 composite scores combine multi-domain data into weighted 0-100 scores with best time windows.
+
+1. `sensor.*_outdoor_day` has numeric state 0-100; attributes include `confidence` (numeric), `confidence_level` (string in {"low","medium","high","unspecified"}), `best_start` (ISO datetime string), `best_hours` (integer >= 1)
+2. `sensor.*_garden_care` has numeric state 0-100; attributes include `confidence`, `confidence_level`, `best_start`, `best_hours`
+3. `sensor.*_exercise_window` has numeric state 0-100; attributes include `confidence`, `confidence_level`, `best_start`, `best_hours`
+4. All three composite scores have `best_start` that is a valid ISO datetime in the future (or today)
+
+---
+
+## S7e — Forecast Stability (Haiku #2)
+
+Phase 1 ForecastStability trend entity exposes per-variable stability signals.
+Note: ForecastStability requires PollDepth 3 (at least 3 polls). After only 1 poll cycle, the entity may not appear or may show "unknown". After multi-cycle (S13), re-check.
+
+1. `sensor.*_forecast_stability` exists (may be "unknown" after first poll)
+2. If available and not "unknown": state is one of {"stable", "drifting", "volatile"}
+3. If available and not "unknown": attributes include `overall` (string), `variables` (dict mapping variable names to stability signals)
+
+---
+
+## S7f — Alert Confidence Attributes (Haiku #2)
+
+Phase 1 combined confidence: all alert binary sensors now compute confidence from ensemble spread + forecast stability instead of hard-coding Medium.
+
+1. Pick any "on" alert binary_sensor → attributes include `confidence` (numeric 0-100) and `confidence_level` (string in {"low","medium","high"})
+2. `confidence_level` is not always "medium" — with real ensemble data, the combined confidence can produce "low" or "high"
+3. Pick any score sensor (e.g. `allergy_severity`) → attributes include `confidence` and `confidence_level`
+
+---
+
 ## S7c — Condition Sensors (Haiku #2)
 
 Conditions are binary ("on"/"off") in HA with typed values in the `extra` attributes map.
@@ -191,7 +228,7 @@ Using `grpcurl` with `-plaintext -import-path protos -proto njord/njord.proto lo
 
 1. `GetManifest` returns at least 1 location named "Barcelona" with entity definitions
 2. `GetStatus` -> `budget` has `monthlyUsed` >= 0 and `monthlyLimit` > 0
-3. `GetStatus` -> `activeEnrichments` count >= 80 (all features enabled); poll state is reported per location
+3. `GetStatus` -> `activeEnrichments` count >= 85 (all features enabled); poll state is reported per location
 4. `TriggerPoll` with `{}` -> `triggeredCount` >= 1
 5. After trigger: `GetStatus` shows incremented `monthlyUsed`
 
