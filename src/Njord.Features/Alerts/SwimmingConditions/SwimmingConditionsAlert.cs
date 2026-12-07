@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Njord.Core.Domain;
+using Njord.Core.Forecast;
 using Njord.Core.Marine;
 using Njord.Messages.Alerts;
 using Njord.Messages.Results;
@@ -49,9 +50,13 @@ public sealed class SwimmingConditionsAlert(IOptions<SwimmingConditionsConfig> c
             return null;
         }
 
+        var level = CombinedConfidence.Compute(
+            ConfidenceLevel.Unknown,
+            ctx.EffectiveStability.Get(ForecastParams.WindSpeed).Signal);
+
         return new SwimmingConditionsAlertResult(
-            ctx.Location, best.Severity, 1.0, best.Trigger, best.Threshold,
-            PeakValue: null, HoursUntil: best.HoursUntil, DurationHours: null, Level: ConfidenceLevel.High);
+            ctx.Location, best.Severity, level.ToConfidence(), best.Trigger, best.Threshold,
+            PeakValue: null, HoursUntil: best.HoursUntil, DurationHours: null, Level: level);
     }
 
     public static (AlertSeverity Severity, double Threshold) Classify(MarinePoint point, SwimmingConditionsConfig cfg)

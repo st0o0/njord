@@ -85,8 +85,9 @@ public sealed class FireRiskAlert(IOptions<FireRiskConfig> config) : FeatureRule
         }
 
         var hottest = scored.HighestBy(p => p.Temperature);
-        var spread = hottest is not null ? ctx.Current.Ensemble.Points.SpreadAt(hottest.ValidFrom) : null;
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var spread = hottest is not null ? ctx.Current.Ensemble?.Points.SpreadAt(hottest.ValidFrom) : null;
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal);
         return new FireRiskAlertResult(
             ctx.Location, severity, level.ToConfidence(),
             Math.Round(totalScore, 2), threshold,

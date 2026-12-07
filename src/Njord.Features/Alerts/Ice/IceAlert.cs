@@ -40,8 +40,9 @@ public sealed class IceAlert(IOptions<IceConfig> config) : FeatureRule<ForecastE
         var soilFrozen = icy.Any(x => x.Point.SoilTemperature is <= 0);
 
         var rounded = Math.Round(minTemp, 1);
-        var spread = ctx.Current.Ensemble.Points.SpreadAt(coldest.ValidFrom);
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.PrecipitationSpread);
+        var spread = ctx.Current.Ensemble?.Points.SpreadAt(coldest.ValidFrom);
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.PrecipitationSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Precipitation).Signal);
         return new IceAlertResult(
             ctx.Location, severity, level.ToConfidence(), rounded, threshold,
             PeakValue: null, HoursUntil: icy[0].Point.HoursFrom(ctx.Now), DurationHours: null, Level: level,

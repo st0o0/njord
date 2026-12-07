@@ -40,8 +40,9 @@ public sealed class FrostAlert(IOptions<FrostConfig> config) : FeatureRule<Forec
         }
 
         var low = Math.Round(lowest, 1);
-        var spread = ctx.Current.Ensemble.Points.SpreadAt(coldest.ValidFrom);
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var spread = ctx.Current.Ensemble?.Points.SpreadAt(coldest.ValidFrom);
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal);
         return new FrostAlertResult(
             ctx.Location, severity, level.ToConfidence(), low, effectiveThreshold,
             PeakValue: null, HoursUntil: earliest?.HoursFrom(ctx.Now), DurationHours: null, Level: level,

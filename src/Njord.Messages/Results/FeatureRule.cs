@@ -35,6 +35,15 @@ public abstract class FeatureRule<TInput> : IFeatureRule where TInput : struct
             }
         }
 
-        return history.Count == 0 ? null : new FeatureContext<TInput>(ring[0].Location, history[0], history, now);
+        if (history.Count == 0)
+        {
+            return null;
+        }
+
+        var stability = ring.Count >= 2
+            ? StabilityMap.Compute(ring, now)
+            : null;
+
+        return new FeatureContext<TInput>(ring[0].Location, history[0], history, now, stability);
     }
 }

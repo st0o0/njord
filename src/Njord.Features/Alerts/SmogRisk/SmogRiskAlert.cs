@@ -65,10 +65,14 @@ public sealed class SmogRiskAlert(IOptions<SmogRiskConfig> config) : FeatureRule
             _ => AlertSeverity.Yellow,
         };
 
+        var level = CombinedConfidence.Compute(
+            ConfidenceLevel.Unknown,
+            ctx.EffectiveStability.Get(ForecastParams.Pressure).Signal);
+
         return new SmogRiskAlertResult(
-            ctx.Location, severity, ConfidenceLevel.Medium.ToConfidence(),
+            ctx.Location, severity, level.ToConfidence(),
             Math.Round(highestPm25.Value, 1), cfg.Pm25ThresholdUgm3,
-            PeakValue: null, HoursUntil: null, DurationHours: null, Level: ConfidenceLevel.Medium,
+            PeakValue: null, HoursUntil: null, DurationHours: null, Level: level,
             BoundaryLayerHeight: Math.Round(lowestBoundary.Value, 0),
             Pm25: Math.Round(highestPm25.Value, 1));
     }

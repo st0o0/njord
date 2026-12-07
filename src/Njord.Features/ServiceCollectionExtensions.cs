@@ -90,6 +90,7 @@ using Njord.Features.Scores.Outdoor;
 using Njord.Features.Scores.SleepQuality;
 using Njord.Features.Scores.SprayWindow;
 using Njord.Features.Trends.ConfidenceTrend;
+using Njord.Features.Trends.ForecastStability;
 using Njord.Features.Weather;
 using Njord.Messages.Results;
 
@@ -187,6 +188,7 @@ public static class ServiceCollectionExtensions
 
         // Trends
         services.AddFeature<ConfidenceTrend, ConfidenceTrendConfig>();
+        services.AddFeature<ForecastStability, ForecastStabilityConfig>();
 
         // Forecasts
         services.AddFeature<EnsembleModelComparison, EnsembleModelComparisonConfig>();

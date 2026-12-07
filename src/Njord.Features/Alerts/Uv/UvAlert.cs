@@ -9,21 +9,23 @@ using Njord.Messages.Stream;
 
 namespace Njord.Features.Alerts.Uv;
 
-public sealed class UvAlert(IOptions<UvConfig> config) : FeatureRule<ForecastInput>
+public sealed class UvAlert(IOptions<UvConfig> config) : FeatureRule<ForecastEnsembleInput>
 {
     public override FeatureDescriptor Descriptor { get; } = new(
         OutputKind.Alert,
         FeatureCategory.Forecast,
         Name: "Uv",
-        new DomainRequirements(Forecast: ForecastParams.UvIndex),
+        new DomainRequirements(
+            Forecast: ForecastParams.UvIndex,
+            OptionalEnsemble: EnsembleParams.TemperatureSpread),
         EntityMetadata: new EntityMetadata(EntityPlatform.BinarySensor, DeviceClass: "safety"));
 
     public override bool Enabled => config.Value.Enabled;
 
-    protected override ForecastInput? Project(LocationForecast forecast) =>
-        forecast.Forecast is { } w ? new ForecastInput(w) : null;
+    protected override ForecastEnsembleInput? Project(LocationForecast forecast) =>
+        forecast.Forecast is { } f ? new ForecastEnsembleInput(f, forecast.Ensemble) : null;
 
-    protected override PipelineEvent? Evaluate(FeatureContext<ForecastInput> ctx)
+    protected override PipelineEvent? Evaluate(FeatureContext<ForecastEnsembleInput> ctx)
     {
         if (ctx.Current.Forecast.NextHoursInclusive(ctx.Now).HighestBy(p => p.UvIndex) is not { UvIndex: { } uvIndex } peak || uvIndex <= 0)
         {
@@ -31,7 +33,7 @@ public sealed class UvAlert(IOptions<UvConfig> config) : FeatureRule<ForecastInp
         }
 
         var t = config.Value.Thresholds;
-        var (level, severity, uvThreshold) = uvIndex switch
+        var (uvLevel, severity, uvThreshold) = uvIndex switch
         {
             _ when uvIndex >= t[3] => (UvLevel.Extreme, AlertSeverity.Red, t[3]),
             _ when uvIndex >= t[2] => (UvLevel.VeryHigh, AlertSeverity.Red, t[2]),
@@ -46,10 +48,13 @@ public sealed class UvAlert(IOptions<UvConfig> config) : FeatureRule<ForecastInp
         }
 
         var rounded = Math.Round(uvIndex, 1);
-        var confidence = ConfidenceLevel.Medium;
+        var spread = ctx.Current.Ensemble?.Points.SpreadAt(peak.ValidFrom);
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.UvIndex).Signal;
+        var level = CombinedConfidence.Compute(spreadLevel, stabilitySignal);
         return new UvAlertResult(
-            ctx.Location, severity, confidence.ToConfidence(), rounded, uvThreshold,
-            PeakValue: null, HoursUntil: peak.HoursFrom(ctx.Now), DurationHours: null, Level: confidence,
-            UvLevel: level, UvIndex: rounded);
+            ctx.Location, severity, level.ToConfidence(), rounded, uvThreshold,
+            PeakValue: null, HoursUntil: peak.HoursFrom(ctx.Now), DurationHours: null, Level: level,
+            UvLevel: uvLevel, UvIndex: rounded);
     }
 }

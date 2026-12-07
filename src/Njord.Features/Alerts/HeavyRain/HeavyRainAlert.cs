@@ -53,8 +53,9 @@ public sealed class HeavyRainAlert(IOptions<HeavyRainConfig> config) : FeatureRu
 
         var triggerValue = hourlyExceeds ? Math.Round(Math.Max(0.0, peakPrecipitation), 1) : Math.Round(dailySum, 1);
         var threshold = hourlyExceeds ? hourlyThreshold : dailyThreshold;
-        var spread = ctx.Current.Ensemble.Points.SpreadAt(wettest.ValidFrom);
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.PrecipitationSpread);
+        var spread = ctx.Current.Ensemble is { } ensemble ? ensemble.Points.SpreadAt(wettest.ValidFrom) : null;
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.PrecipitationSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Precipitation).Signal);
         return new HeavyRainAlertResult(
             ctx.Location, severity, level.ToConfidence(), triggerValue, threshold,
             PeakValue: null, HoursUntil: hourlyExceeds ? wettest.HoursFrom(ctx.Now) : null, DurationHours: null, Level: level,

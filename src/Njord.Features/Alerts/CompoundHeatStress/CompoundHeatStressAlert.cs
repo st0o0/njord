@@ -56,10 +56,14 @@ public sealed class CompoundHeatStressAlert(IOptions<CompoundHeatStressConfig> c
             return null;
         }
 
+        var level = CombinedConfidence.Compute(
+            ConfidenceLevel.Unknown,
+            ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal);
+
         return new CompoundHeatStressAlertResult(
-            ctx.Location, worst.Severity, ConfidenceLevel.Medium.ToConfidence(),
+            ctx.Location, worst.Severity, level.ToConfidence(),
             Math.Round(worst.Trigger, 1), worst.Threshold,
-            PeakValue: null, HoursUntil: worstPoint.HoursFrom(ctx.Now), DurationHours: null, Level: ConfidenceLevel.Medium);
+            PeakValue: null, HoursUntil: worstPoint.HoursFrom(ctx.Now), DurationHours: null, Level: level);
     }
 
     private static (AlertSeverity Severity, double Trigger, double Threshold) Classify(

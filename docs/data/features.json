@@ -887,6 +887,23 @@
     ]
   },
   {
+    "key": "ForecastStability",
+    "name": "ForecastStability",
+    "category": "Insight",
+    "output": "Trend",
+    "description": "Shows how stable the forecast is across consecutive polls",
+    "longDescription": "Compares the same forecast hour across the last several polls to detect whether predictions are stable, drifting in one direction, or volatile. Helps you decide whether to act on a forecast now or wait for the next update. Per-variable breakdowns show which weather parameters are most uncertain.",
+    "entities": ["sensor.{location}_forecast_stability"],
+    "automationExample": "Delay a weather-dependent automation when forecast stability is volatile",
+    "enabledByDefault": false,
+    "domains": ["Forecast"],
+    "weatherParams": ["Temperature"],
+    "options": [
+      { "name": "StableThreshold", "type": "number", "default": 0.5, "description": "Max standard deviation for a variable to be classified as stable" },
+      { "name": "VolatileThreshold", "type": "number", "default": 2.0, "description": "Min standard deviation for a variable to be classified as volatile (non-monotonic)" }
+    ]
+  },
+  {
     "key": "FrontApproaching",
     "name": "FrontApproaching",
     "category": "Insight",

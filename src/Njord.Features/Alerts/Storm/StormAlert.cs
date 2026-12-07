@@ -38,8 +38,9 @@ public sealed class StormAlert(IOptions<StormConfig> config) : FeatureRule<Forec
         }
 
         var rounded = Math.Round(gust, 1);
-        var spread = ctx.Current.Ensemble.Points.SpreadAt(peak.ValidFrom);
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.WindSpeedSpread);
+        var spread = ctx.Current.Ensemble is { } ensemble ? ensemble.Points.SpreadAt(peak.ValidFrom) : null;
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.WindSpeedSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.WindSpeed).Signal);
         return new StormAlertResult(
             ctx.Location, severity, level.ToConfidence(), rounded, effectiveThreshold,
             PeakValue: null, HoursUntil: peak.HoursFrom(ctx.Now), DurationHours: null, Level: level,

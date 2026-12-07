@@ -9,21 +9,23 @@ using Njord.Messages.Stream;
 
 namespace Njord.Features.Alerts.Visibility;
 
-public sealed class VisibilityAlert(IOptions<VisibilityConfig> config) : FeatureRule<ForecastInput>
+public sealed class VisibilityAlert(IOptions<VisibilityConfig> config) : FeatureRule<ForecastEnsembleInput>
 {
     public override FeatureDescriptor Descriptor { get; } = new(
         OutputKind.Alert,
         FeatureCategory.Forecast,
         Name: "Visibility",
-        new DomainRequirements(Forecast: ForecastParams.Visibility),
+        new DomainRequirements(
+            Forecast: ForecastParams.Visibility,
+            OptionalEnsemble: EnsembleParams.TemperatureSpread),
         EntityMetadata: new EntityMetadata(EntityPlatform.BinarySensor, DeviceClass: "safety"));
 
     public override bool Enabled => config.Value.Enabled;
 
-    protected override ForecastInput? Project(LocationForecast forecast) =>
-        forecast.Forecast is { } w ? new ForecastInput(w) : null;
+    protected override ForecastEnsembleInput? Project(LocationForecast forecast) =>
+        forecast.Forecast is { } f ? new ForecastEnsembleInput(f, forecast.Ensemble) : null;
 
-    protected override PipelineEvent? Evaluate(FeatureContext<ForecastInput> ctx)
+    protected override PipelineEvent? Evaluate(FeatureContext<ForecastEnsembleInput> ctx)
     {
         var thresholds = config.Value.Thresholds.ToSeverity(ScanDirection.Min);
         var window = ctx.Current.Forecast.NextHoursInclusive(ctx.Now, config.Value.WindowHours);
@@ -40,7 +42,10 @@ public sealed class VisibilityAlert(IOptions<VisibilityConfig> config) : Feature
         }
 
         var rounded = Math.Round(low, 0);
-        var level = ConfidenceLevel.Medium;
+        var spread = ctx.Current.Ensemble?.Points.SpreadAt(lowest.ValidFrom);
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.Visibility).Signal;
+        var level = CombinedConfidence.Compute(spreadLevel, stabilitySignal);
         return new VisibilityAlertResult(
             ctx.Location, severity, level.ToConfidence(), rounded, effectiveThreshold,
             PeakValue: null, HoursUntil: lowest.HoursFrom(ctx.Now), DurationHours: null, Level: level,

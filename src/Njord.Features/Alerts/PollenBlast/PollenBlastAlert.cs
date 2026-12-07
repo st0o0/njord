@@ -85,10 +85,14 @@ public sealed class PollenBlastAlert(IOptions<PollenBlastConfig> config) : Featu
             _ => AlertSeverity.Yellow,
         };
 
+        var level = CombinedConfidence.Compute(
+            ConfidenceLevel.Unknown,
+            ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal);
+
         return new PollenBlastAlertResult(
-            ctx.Location, severity, ConfidenceLevel.Medium.ToConfidence(),
+            ctx.Location, severity, level.ToConfidence(),
             Math.Round(currentPollen, 1), cfg.PollenDelta,
-            PeakValue: null, HoursUntil: null, DurationHours: null, Level: ConfidenceLevel.Medium,
+            PeakValue: null, HoursUntil: null, DurationHours: null, Level: level,
             PeakPollen: Math.Round(currentPollen, 1));
     }
 

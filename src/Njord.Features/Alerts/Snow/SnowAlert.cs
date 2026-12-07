@@ -44,8 +44,9 @@ public sealed class SnowAlert(IOptions<SnowConfig> config) : FeatureRule<Forecas
 
         var roundedSum = Math.Round(totalSum, 1);
         var freezingLevel = freezingLevels.Count > 0 ? (double?)Math.Round(Median(freezingLevels), 0) : null;
-        var spread = snowiest is not null ? ctx.Current.Ensemble.Points.SpreadAt(snowiest.ValidFrom) : null;
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.PrecipitationSpread);
+        var spread = snowiest is not null ? ctx.Current.Ensemble?.Points.SpreadAt(snowiest.ValidFrom) : null;
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.PrecipitationSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Precipitation).Signal);
         return new SnowAlertResult(
             ctx.Location, severity, level.ToConfidence(), roundedSum, snowThreshold,
             PeakValue: null, HoursUntil: null, DurationHours: null, Level: level,

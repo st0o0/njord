@@ -39,8 +39,9 @@ public sealed class RainProbabilityAlert(IOptions<RainProbabilityConfig> config)
         }
 
         var rounded = Math.Round(peak, 1);
-        var spread = ctx.Current.Ensemble.Points.SpreadAt(highest.ValidFrom);
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.PrecipitationSpread);
+        var spread = ctx.Current.Ensemble?.Points.SpreadAt(highest.ValidFrom);
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.PrecipitationSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Precipitation).Signal);
         return new RainProbabilityAlertResult(
             ctx.Location, severity, level.ToConfidence(), rounded, effectiveThreshold,
             PeakValue: null, HoursUntil: highest.HoursFrom(ctx.Now), DurationHours: null, Level: level,

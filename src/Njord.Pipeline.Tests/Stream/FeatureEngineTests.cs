@@ -266,6 +266,63 @@ public sealed class FeatureEngineTests
         Assert.Equal(AlertSeverity.Orange, frost.Severity);
     }
 
+    private sealed class StabilityProbeRule : FeatureRule<ForecastInput>
+    {
+        public List<StabilityMap> CapturedStability { get; } = [];
+
+        public override FeatureDescriptor Descriptor { get; } =
+            new(OutputKind.Alert, FeatureCategory.Forecast, "StabilityProbe", Temperature, PollDepth: 3);
+
+        public override bool Enabled => true;
+
+        protected override ForecastInput? Project(LocationForecast forecast) =>
+            forecast.Forecast is { } w ? new ForecastInput(w) : null;
+
+        protected override PipelineEvent? Evaluate(FeatureContext<ForecastInput> ctx)
+        {
+            CapturedStability.Add(ctx.EffectiveStability);
+            return new ProbeResult(ctx.Location);
+        }
+    }
+
+    [Fact]
+    public void Features_receive_a_non_empty_stability_map_after_multiple_polls()
+    {
+        var rule = new StabilityProbeRule();
+        var engine = Engine(rule);
+
+        engine.Process(Forecast(DomainData.Lucerne, 20.0));
+        engine.Process(Forecast(DomainData.Lucerne, 20.1));
+        engine.Process(Forecast(DomainData.Lucerne, 20.0));
+
+        Assert.Equal(3, rule.CapturedStability.Count);
+        var last = rule.CapturedStability[^1];
+        Assert.NotEqual(StabilitySignal.Unknown, last.Overall);
+    }
+
+    [Fact]
+    public void Stability_map_is_empty_on_the_first_poll()
+    {
+        var rule = new StabilityProbeRule();
+        var engine = Engine(rule);
+
+        engine.Process(Forecast(DomainData.Lucerne, 20.0));
+
+        var first = Assert.Single(rule.CapturedStability);
+        Assert.Equal(StabilitySignal.Unknown, first.Overall);
+    }
+
+    [Fact]
+    public void Model_specific_data_does_not_trigger_stability_computation()
+    {
+        var rule = new StabilityProbeRule();
+        var engine = Engine(rule);
+
+        engine.Process(ModelData(DomainData.Lucerne, "ukmo", 8.0));
+
+        Assert.Empty(rule.CapturedStability);
+    }
+
     private sealed class EnsembleProbeRule : FeatureRule<ForecastEnsembleInput>
     {
         public List<ForecastEnsembleInput> Calls { get; } = [];
@@ -309,7 +366,8 @@ public sealed class FeatureEngineTests
         engine.Process(Forecast(DomainData.Lucerne, 10.0));
 
         var call = Assert.Single(rule.Calls);
-        Assert.Equal(2.5, call.Ensemble.Points[0].TemperatureSpread);
+        var ensemble = Assert.IsType<DomainForecast<EnsemblePoint>>(call.Ensemble);
+        Assert.Equal(2.5, ensemble.Points[0].TemperatureSpread);
     }
 
     [Fact]

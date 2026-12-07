@@ -8,7 +8,7 @@ using Njord.Messages.Stream;
 
 namespace Njord.Features.Alerts.MigraineRisk;
 
-public sealed class MigraineRiskAlert(IOptions<MigraineRiskConfig> config) : FeatureRule<ForecastInput>
+public sealed class MigraineRiskAlert(IOptions<MigraineRiskConfig> config) : FeatureRule<ForecastEnsembleInput>
 {
     private const int DefaultShortLookbackHours = 6;
 
@@ -18,16 +18,17 @@ public sealed class MigraineRiskAlert(IOptions<MigraineRiskConfig> config) : Fea
         Name: "MigraineRisk",
         new DomainRequirements(
             Forecast: ForecastParams.Pressure | ForecastParams.Temperature | ForecastParams.Humidity
-                | ForecastParams.DewPoint | ForecastParams.WindDirection),
+                | ForecastParams.DewPoint | ForecastParams.WindDirection,
+            OptionalEnsemble: EnsembleParams.PressureMslSpread),
         PollDepth: DefaultShortLookbackHours,
         EntityMetadata: new EntityMetadata(EntityPlatform.BinarySensor, DeviceClass: "safety"));
 
     public override bool Enabled => config.Value.Enabled;
 
-    protected override ForecastInput? Project(LocationForecast forecast) =>
-        forecast.Forecast is { } w ? new ForecastInput(w) : null;
+    protected override ForecastEnsembleInput? Project(LocationForecast forecast) =>
+        forecast.Forecast is { } f ? new ForecastEnsembleInput(f, forecast.Ensemble) : null;
 
-    protected override PipelineEvent? Evaluate(FeatureContext<ForecastInput> ctx)
+    protected override PipelineEvent? Evaluate(FeatureContext<ForecastEnsembleInput> ctx)
     {
         var cfg = config.Value;
         var nowHour = ctx.Now.HourStart();
@@ -84,15 +85,16 @@ public sealed class MigraineRiskAlert(IOptions<MigraineRiskConfig> config) : Fea
             2 => AlertSeverity.Orange,
             _ => AlertSeverity.Red,
         };
-        var confidence = ConfidenceLevel.Medium;
+        var spread = ctx.Current.Ensemble?.Points.SpreadAt(current.ValidFrom);
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.PressureMslSpread);
+        var stabilitySignal = ctx.EffectiveStability.Get(ForecastParams.Pressure).Signal;
+        var confidence = CombinedConfidence.Compute(spreadLevel, stabilitySignal);
         return new MigraineRiskAlertResult(
             ctx.Location, severity, confidence.ToConfidence(), Math.Round(trigger, 1), threshold,
             PeakValue: null, HoursUntil: null, DurationHours: null, Level: confidence);
     }
 
-    // Looks up the point valid at the given hour, newest forecast first. Older forecasts and the past hours of
-    // the current one both count, so the lookback is not limited to PollDepth.
-    private static ForecastPoint? At(FeatureContext<ForecastInput> ctx, DateTimeOffset hour)
+    private static ForecastPoint? At(FeatureContext<ForecastEnsembleInput> ctx, DateTimeOffset hour)
     {
         foreach (var input in ctx.History)
         {
@@ -108,10 +110,10 @@ public sealed class MigraineRiskAlert(IOptions<MigraineRiskConfig> config) : Fea
         return null;
     }
 
-    private static double Drop(FeatureContext<ForecastInput> ctx, DateTimeOffset nowHour, double pressureNow, int hours) =>
+    private static double Drop(FeatureContext<ForecastEnsembleInput> ctx, DateTimeOffset nowHour, double pressureNow, int hours) =>
         At(ctx, nowHour.AddHours(-hours))?.Pressure is { } earlier ? earlier - pressureNow : 0.0;
 
-    private static double Swing(FeatureContext<ForecastInput> ctx, DateTimeOffset nowHour, int lookbackHours, Func<ForecastPoint, double?> selector)
+    private static double Swing(FeatureContext<ForecastEnsembleInput> ctx, DateTimeOffset nowHour, int lookbackHours, Func<ForecastPoint, double?> selector)
     {
         double? min = null;
         double? max = null;
@@ -127,7 +129,7 @@ public sealed class MigraineRiskAlert(IOptions<MigraineRiskConfig> config) : Fea
         return max - min ?? 0.0;
     }
 
-    private static bool IsFoehn(FeatureContext<ForecastInput> ctx, DateTimeOffset nowHour, ForecastPoint current, MigraineRiskConfig cfg)
+    private static bool IsFoehn(FeatureContext<ForecastEnsembleInput> ctx, DateTimeOffset nowHour, ForecastPoint current, MigraineRiskConfig cfg)
     {
         if (current is not { WindDirection: { } direction, Temperature: { } temperature, Humidity: { } humidity, Pressure: { } pressure }
             || direction < cfg.FoehnDirectionMin || direction > cfg.FoehnDirectionMax)

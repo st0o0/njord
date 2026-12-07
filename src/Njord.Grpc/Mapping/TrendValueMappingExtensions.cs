@@ -1,3 +1,4 @@
+using Njord.Core.Domain;
 using Njord.Messages.Results;
 using Njord.Messages.Results.Trends;
 
@@ -51,6 +52,15 @@ internal static class TrendValueMappingExtensions
                 if (pt.Mugwort is { } mugwort)
                 {
                     proto.Extra["mugwort"] = (double)mugwort;
+                }
+
+                break;
+            case ForecastStabilityResult fs:
+                proto.Extra["overall"] = (double)fs.Overall;
+                proto.Extra["tracked_count"] = fs.TrackedCount;
+                foreach (var (name, stability) in fs.Variables)
+                {
+                    proto.Extra[$"var_{name.ToLowerInvariant()}"] = (double)stability.Signal;
                 }
 
                 break;

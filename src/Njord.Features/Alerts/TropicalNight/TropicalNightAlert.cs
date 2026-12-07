@@ -45,8 +45,9 @@ public sealed class TropicalNightAlert(IOptions<TropicalNightConfig> config) : F
         }
 
         var rounded = Math.Round(nightLow, 1);
-        var spread = ctx.Current.Ensemble.Points.SpreadAt(coldest.ValidFrom);
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var spread = ctx.Current.Ensemble?.Points.SpreadAt(coldest.ValidFrom);
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal);
         return new TropicalNightAlertResult(
             ctx.Location, severity, level.ToConfidence(), rounded, effectiveThreshold,
             PeakValue: null, HoursUntil: night[0].HoursFrom(ctx.Now), DurationHours: null, Level: level,

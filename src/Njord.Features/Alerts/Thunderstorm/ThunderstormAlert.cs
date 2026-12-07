@@ -59,8 +59,9 @@ public sealed class ThunderstormAlert(IOptions<ThunderstormConfig> config) : Fea
         }
 
         var maxCape = evaluable.Max(p => p.Cape) ?? 0.0;
-        var spread = peak is not null ? ctx.Current.Ensemble.Points.SpreadAt(peak.ValidFrom) : null;
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.WindSpeedSpread);
+        var spread = peak is not null ? ctx.Current.Ensemble?.Points.SpreadAt(peak.ValidFrom) : null;
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.WindSpeedSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.WindSpeed).Signal);
         return new ThunderstormAlertResult(
             ctx.Location, severity, level.ToConfidence(), Math.Round(maxCape, 0), capes[0],
             PeakValue: null, HoursUntil: stormHours[0].HoursFrom(ctx.Now), DurationHours: stormHours.Count, Level: level);

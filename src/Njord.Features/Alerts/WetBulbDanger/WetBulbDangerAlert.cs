@@ -39,8 +39,9 @@ public sealed class WetBulbDangerAlert(IOptions<WetBulbDangerConfig> config) : F
         }
 
         var rounded = Math.Round(peak, 1);
-        var spread = ctx.Current.Ensemble.Points.SpreadAt(hottest.ValidFrom);
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var spread = ctx.Current.Ensemble?.Points.SpreadAt(hottest.ValidFrom);
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal);
         return new WetBulbDangerAlertResult(
             ctx.Location, severity, level.ToConfidence(), rounded, effectiveThreshold,
             PeakValue: null, HoursUntil: hottest.HoursFrom(ctx.Now), DurationHours: null, Level: level,

@@ -69,8 +69,9 @@ public sealed class CoastalFloodAlert(IOptions<CoastalFloodConfig> config) : Fea
             _ => AlertSeverity.Yellow,
         };
 
-        var spread = peakTime.HasValue ? ctx.Current.Ensemble.Points.SpreadAt(peakTime.Value) : null;
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var spread = peakTime.HasValue ? ctx.Current.Ensemble?.Points.SpreadAt(peakTime.Value) : null;
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Pressure).Signal);
         return new CoastalFloodAlertResult(
             ctx.Location, severity, level.ToConfidence(),
             Math.Round(maxSeaLevel.Value, 2), cfg.SeaLevelThresholdM,

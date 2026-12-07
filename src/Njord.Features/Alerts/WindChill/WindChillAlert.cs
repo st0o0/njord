@@ -46,8 +46,9 @@ public sealed class WindChillAlert(IOptions<WindChillConfig> config) : FeatureRu
         };
 
         var rounded = Math.Round(low, 1);
-        var spread = ctx.Current.Ensemble.Points.SpreadAt(coldest.ValidFrom);
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var spread = ctx.Current.Ensemble?.Points.SpreadAt(coldest.ValidFrom);
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal);
         return new WindChillAlertResult(
             ctx.Location, severity, level.ToConfidence(), rounded, effectiveThreshold,
             PeakValue: null, HoursUntil: coldest.HoursFrom(ctx.Now), DurationHours: null, Level: level,

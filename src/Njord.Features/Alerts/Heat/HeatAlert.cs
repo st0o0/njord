@@ -44,8 +44,9 @@ public sealed class HeatAlert(IOptions<HeatConfig> config) : FeatureRule<Forecas
         }
 
         var rounded = Math.Round(max, 1);
-        var spread = ctx.Current.Ensemble.Points.SpreadAt(peak.ValidFrom);
-        var level = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var spread = ctx.Current.Ensemble is { } ensemble ? ensemble.Points.SpreadAt(peak.ValidFrom) : null;
+        var spreadLevel = ConfidenceThresholds.Default.LevelFor(spread?.TemperatureSpread);
+        var level = CombinedConfidence.Compute(spreadLevel, ctx.EffectiveStability.Get(ForecastParams.Temperature).Signal);
         return new HeatAlertResult(
             ctx.Location, severity, level.ToConfidence(), rounded, effectiveThreshold,
             PeakValue: null, HoursUntil: peak.HoursFrom(ctx.Now), DurationHours: null, Level: level,
