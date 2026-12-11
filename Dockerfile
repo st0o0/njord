@@ -42,6 +42,9 @@ LABEL org.opencontainers.image.title="njord" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.source="https://github.com/st0o0/njord" \
       org.opencontainers.image.documentation="https://github.com/st0o0/njord#readme"
+# apk upgrade pulls Alpine security fixes that are newer than the pinned base image digest.
+# hadolint ignore=DL3017
+RUN apk upgrade --no-cache
 RUN mkdir -p /app/data && chown 1654:1654 /app/data
 WORKDIR /app
 COPY --from=build --chown=1654 /app .
