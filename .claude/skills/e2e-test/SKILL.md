@@ -1,12 +1,12 @@
 ---
 name: e2e-test
-description: Run the agent-orchestrated E2E test against a real Docker stack (njord + Home Assistant with ha-njord). Executes ~98 test steps across 22 sections with 3 parallel Haiku subagents. Covers gRPC API (4 RPCs), 6 domain data types, 30 alert types, 23 observations, ensemble weather, marine data, lifestyle sensors, forecast/trend sensors, diagnostic attributes, entity validation, health endpoints, multi-cycle budget tracking, and teardown. Produces a PASS/FAIL results document.
+description: Run the agent-orchestrated E2E test against a real Docker stack (njord + Home Assistant with ha-njord). Covers entity registration, domain data, gRPC, health endpoints and budget tracking. Produces a PASS/FAIL results document.
 ---
 
 # E2E Test — njord + ha-njord
 
 Run the full end-to-end test suite against the real Docker stack.
-~98 steps across 22 sections (S0-S15), 3 parallel Haiku subagents.
+Sections S0-S15 (26 with the lettered variants) as listed in `e2e/E2E-TEST-PLAN.md`, 3 parallel Haiku subagents.
 
 ## Prerequisites
 
@@ -85,6 +85,6 @@ Write results to `e2e/results/<timestamp>-e2e.md` with:
 
 - **4 RPCs:** GetManifest, Subscribe, GetStatus, TriggerPoll (package `njord`, service `njord.NjordService`)
 - **6 domains:** Forecast, Ensemble, AirQuality, Flood, Marine, Seasonal
-- **93 features:** 68 regular + 23 observations + ForecastStability + OutdoorDay + GardenCare + ExerciseWindow, all enabled in E2E compose
+- **93 features** (23 of them observations), all enabled in the E2E compose file
 - **Entity-first:** entities are defined by GetManifest, state delivered via Subscribe
 - **Alerts may be "unavailable"** when the feature rule has not yet evaluated (domain not polled or returns null)

@@ -50,7 +50,7 @@ confidence signals, lifestyle features, multi-model weather comparison.
 
 - **Location:** Barcelona (explicit coordinates 41.3874 / 2.1686 in the compose file, coastal for full Marine coverage)
 - **Weather:** ForecastDays=4, 3 ensemble models (`ecmwf_ifs025_ensemble_mean`, `ecmwf_aifs025_ensemble_mean`, `ukmo_global_ensemble_mean_20km`)
-- **Features:** ALL enabled (93 feature toggles: 68 regular + 23 observations + ForecastStability + OutdoorDay + GardenCare + ExerciseWindow; `HeatPumpCop` with `TargetTemperature=35`)
+- **Features:** ALL enabled (93 feature toggles, 23 of them observations; `HeatPumpCop` with `TargetTemperature=35`)
 - **Resolved domains:** Forecast, Ensemble, AirQuality, Flood, Marine, Seasonal (all 6 domains resolve for Barcelona)
 
 ### Expected Entities

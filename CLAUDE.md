@@ -17,6 +17,7 @@ All code, specs, docs, and communication in English.
 ### Project skills (njord-specific)
 
 - `e2e-test` - Full-stack check (njord + ha-njord + Home Assistant) via Docker Compose.
+- `soak-test` - Stability run against the Docker stack (4h accelerated or 48h real-cycle) with container restart.
 
 ### Akka.NET conventions
 
@@ -27,7 +28,8 @@ topic; otherwise read it yourself. Njord overrides are in `.claude/rules/backend
 ### Plugin skills
 
 - Akka.NET: `dotnet-skills:akka-best-practices`, `dotnet-skills:akka-hosting-actor-patterns`,
-  `dotnet-skills:akka-testing-patterns`, `dotnet-skills:akka-net-specialist` (agent)
+  `dotnet-skills:akka-testing-patterns`, `dotnet-skills:akka-net-specialist` (agent).
+  Where a plugin skill disagrees with AGENTS.md (entity actors, actor creation), AGENTS.md wins.
 - Actor patterns: `dotnet-skills:csharp-concurrency-patterns`,
   `dotnet-skills:dotnet-concurrency-specialist` (agent)
 - C# coding: `dotnet-skills:csharp-coding-standards`, `dotnet-skills:csharp-type-design-performance`

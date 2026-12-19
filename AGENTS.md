@@ -26,7 +26,7 @@ These rules are binding and repeat the most-violated parts of Anvil. They are no
 ### Always
 
 - Every new enum starts with `Unknown = 0`; every member of a persistence enum has an explicit `int` value that is never changed, reused or reordered.
-- Convert between enum types only with an exhaustive `switch` expression whose `_ => throw new ArgumentOutOfRangeException(...)` arm covers `Unknown`; never `(Target)(int)source`. Exception: the `ApiVariableNames` lookup in `Njord.OpenMeteo` (see C# section below).
+- Convert between enum types only with an exhaustive `switch` expression whose `_ => throw new ArgumentOutOfRangeException(...)` arm covers `Unknown`; never `(Target)(int)source`. Exception: the `ApiVariableNames` lookup in `Njord.OpenMeteo` (see `.claude/rules/backend-conventions.md`, section C#).
 - Never use `string` for a value from a known finite set and never call `.ToString()` on an enum in a response.
 - Never modify `.editorconfig` (no custom style or naming rules, no severity changes), add `<NoWarn>` or `#pragma warning disable`; fix the code. The build stays at 0 warnings; run `dotnet format` after editing `.cs` files.
 - Add and remove packages only with `dotnet add package` / `dotnet remove package`, never by editing `.csproj` or `Directory.Packages.props` by hand.
@@ -37,8 +37,8 @@ Details: `/csharp/coding-standards/`, `/csharp/async-patterns/`, `/csharp/type-d
 
 ### Akka.NET
 
-- Domain state lives in its own `<Actor>State.cs` (never as fields on the actor, never nested), changed only through `Apply(...)`; never send the state object to callers. Njord state is an immutable record (see Akka section below).
-- Never pass `IActorRef` as a constructor parameter; resolve actors with `Context.GetActor<TMarker>()` / `TryGetActor<TMarker>()`, and create actors with DI dependencies via `resolver.Props<T>()` in production code (tests: see Tests section below).
+- Domain state lives in its own `<Actor>State.cs` (never as fields on the actor, never nested), changed only through `Apply(...)`; never send the state object to callers. Njord state is an immutable record (see `.claude/rules/backend-conventions.md`, section Akka).
+- Never pass `IActorRef` as a constructor parameter; resolve actors with `Context.GetActor<TMarker>()` / `TryGetActor<TMarker>()`, and create actors with DI dependencies via `resolver.Props<T>()` in production code (tests: see `.claude/rules/testing.md`).
 - Use `PipeTo(Self, success:, failure:)` with a project-owned `XxxFailed(Exception Cause)` record; never `ContinueWith`.
 - Akka.Streams: check the built-in stages first (for asking an actor the `.Ask<T>(actor, timeout)` stage); write a custom `GraphStage` or `SelectAsync` + `actor.Ask` only when no built-in stage does the job.
 - Akka.Streams: stage lambdas use only their parameters and injected services; never close over actor fields, `Context`, `Sender` or other mutable state. A stream continues after a failing element only via Terp's `.ResumeOnError(log)`; never a silent resume strategy.
