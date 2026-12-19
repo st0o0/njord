@@ -22,7 +22,7 @@ All code, specs, docs, and communication in English.
 
 The Anvil pages for actor design, state, messaging, persistence, streams, supervision and cluster are binding
 (see AGENTS.md, Conventions reference). If the `anvil` Claude Code plugin is installed it hands the page over on the first edit per
-topic; otherwise read it yourself. Njord overrides are in AGENTS.md, section Akka.
+topic; otherwise read it yourself. Njord overrides are in `.claude/rules/backend-conventions.md`, section Akka.
 
 ### Plugin skills
 

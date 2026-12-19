@@ -111,4 +111,4 @@ The diagrams come from a [LikeC4](https://likec4.dev/) model in `docs/likec4/`:
 | `views.c4` | System context, project overview, per-project detail views |
 | `dynamic.c4` | Poll cycle, feature pipeline, gRPC subscribe flow |
 
-When you add, remove or rename an actor, update `model.c4`, the [Actors](./actors) page and `AGENTS.md` in the same PR.
+When you add, remove or rename an actor, update `model.c4`, the [Actors](./actors) page and `AGENTS.md` (actor topology: `.claude/rules/backend-architecture.md`) in the same PR.

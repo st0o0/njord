@@ -37,6 +37,7 @@ testresults/
 
 # Claude Code (skills and commands are tracked explicitly)
 .claude/*
+!.claude/rules/
 !.claude/skills/
 !.claude/commands/
 !.claude/settings.json

@@ -67,61 +67,7 @@ Details: `/terp/usage/`.
 ## Solution structure
 
 10 production projects, one test project each (except Host), plus `Njord.Tests.Shared`.
-
-```
-src/
-  Njord.slnx
-  Njord.Core/           # (-> Persistence) foundation: vocabulary, domain logic, actor infrastructure
-    DomainKind.cs       #   Forecast, Ensemble, AirQuality, Flood, Marine, Seasonal
-    Location.cs         #   Location record (Name, Latitude, Longitude)
-    Forecast/           #   ForecastPoint, ForecastParams, EnsemblePoint, EnsembleParams, DomainForecast<T>
-    AirQuality/         #   AirQualityPoint, AirQualityParams
-    Flood/              #   FloodPoint, FloodParams
-    Marine/             #   MarinePoint, MarineParams
-    Seasonal/           #   SeasonalPoint, SeasonalParams, SeasonalWeeklyPoint, SeasonalWeeklyParams
-    ActorKeys.cs        #   marker interfaces for every resolvable actor
-    Actors/             #   SupervisorDefaults, StreamSupervision, actor marker interfaces (ShardMessageExtractor in Polling)
-    Domain/             #   FeatureDescriptor, FeatureCategory, FeatureContext,
-                        #   FeatureInputs (typed inputs), DomainRequirements,
-                        #   LocationForecast, RingBuffer, ForecastQueries, OutputKind
-    Configuration/      #   IConfigSection, IHasArrayDefaults, NjordOptions (with FindLocation), LocationOptions,
-                        #   PollingOptions, Health/HealthOptions, AddNjordOptions (+ validators)
-    Polling/            #   CallWeight (fractional), DomainCallConfig, RequestBudget (free-tier constants, DailyLimit), FetchTimeouts
-  Njord.Messages/       # Contracts (-> Core, Akka.Streams for ISinkRef/ISourceRef):
-                        #   Alerts/ (enums, thresholds), Budget/ (QueryBudgetStatus, RecordApiCall),
-                        #   Config/ (CatalogResult), Fetch/ (FetchDomain*, FetchResult*),
-                        #   Polling/ (StartPolling, StopPolling, PollWorkerReport, QueryPoll*, PollTarget),
-                        #   Stream/ (DomainDataReceived, PipelineEvent, RequestForecast/Pipeline*),
-                        #   Results/ (FeatureResult, IFeatureRule, FeatureRule<T>,
-                        #     Alerts/, Scores/, Conditions/, Trends/, Forecasts/)
-  Njord.Persistence/    # Extend-only records, no Njord refs: Events/Budget, Events/Polling
-  Njord.OpenMeteo/      # (-> Core) folders per domain: Forecast/, Ensemble/, AirQuality/, Flood/, Marine/, Seasonal/
-                        #   (client, API variable enum, response DTO, mapping extensions per domain),
-                        #   Gateway/ (OpenMeteoGateway, stream-based dispatch), Budget/ (GatewayBudgetGate),
-                        #   Http/ (ClientRequest, OpenMeteoEndpoints, OpenMeteoJsonContext),
-                        #   Mapping/ (shared: DomainKindMappingExtensions, ForecastTrimmingExtensions, SeriesAccess),
-                        #   Configuration/ (AirQuality/Marine/Seasonal/Solar options)
-  Njord.Budget/         # BudgetTracker (persistent), usage accounting, health check
-  Njord.Polling/        # PollManager, PollWorker (+ state, mappings), polling Telemetry, Configuration/ (BudgetGuard, PollingOptionsValidator)
-  Njord.Pipeline/       # Stream/ (ForecastPipeline, FeatureEngine), Health/ (PipelineHealthCheck), Telemetry
-  Njord.Features/       # (-> Core) every feature: <OutputKind>/<Feature>/ with FeatureRule + <Name>Config (+ validator)
-                        #   side by side (Alerts/ Scores/ Conditions/ Trends/ Forecasts/ Weather/ Observations/),
-                        #   <Kind>/Shared/ and top-level Shared/ (Scoring), ServiceCollectionExtensions.AddFeatures;
-                        #   typed inputs stay in Core
-  Njord.Grpc/           # NjordGrpcService, ManifestBuilder, EntityIdLookup, GrpcConsumer (entity state),
-                        #   ActorAsk, Mapping/ (per-OutputKind mappers, namespace Njord.Grpc.Mapping)
-  Njord/                # Host: Program.cs (setup chain), Configuration/ (setups: ISetup<T> classes), Health/
-
-  Njord.Messages.Tests/ Njord.Persistence.Tests/ Njord.Core.Tests/
-  Njord.OpenMeteo.Tests/ Njord.Budget.Tests/ Njord.Pipeline.Tests/ Njord.Polling.Tests/
-  Njord.Features.Tests/ Njord.Grpc.Tests/
-  Njord.IntegrationTests/       # whole host via TestServer (same setup chain as Program.cs)
-  Njord.Architecture.Tests/     # ArchUnitNET rules (ArchitectureTests)
-  Njord.Tests.Shared/           # small shared fakes and builders (not a test project)
-protos/njord/                   # gRPC contract: njord.proto (package njord, csharp_namespace Njord.Grpc.Proto;
-                                #   NjordService: GetManifest, Subscribe, GetStatus, TriggerPoll)
-docs/                           # VitePress site incl. the Config Builder (docs/.vitepress/theme/builder)
-```
+The project tree is in `.claude/rules/solution-layout.md` (see Area guides).
 
 Reference direction: Persistence <- Core <- Messages <- feature libraries
 (OpenMeteo, Budget, Polling, Pipeline, Features, Grpc) <- Host. Core is the foundation (vocabulary +
@@ -153,8 +99,8 @@ other's actors through the markers in `ActorKeys.cs`. Registration stays central
 - **Streams for data flow, actors for lifecycle; the stable side owns the hubs.** Domain data and
   pipeline events travel as Akka.Streams (StreamRefs); requests, outcomes and scheduling as messages.
 - **Gateway is stream-only.** PollWorker sends `FetchDomain` via Tell; the gateway's stream checks
-  the budget gate (synchronous `Select`), fetches concurrently (`SelectAsyncUnordered`), routes replies
-  (`FetchDomainCompleted`/`Failed`/`Rejected`) to the poll-worker shard region via `AlsoTo`, and feeds
+  the budget gate (`BudgetGateStage`), fetches concurrently (`SelectAsyncUnordered`), routes replies
+  (`FetchDomainCompleted`/`Failed`/`Rejected`) to the poll-worker shard region via `WireTap`, and feeds
   successes straight to the pipeline SinkRef (the stream's main sink). PollWorker owns a reply-timeout
   timer. `FetchDomainResponse` implements `IWithLocationId` for shard routing.
 - **Pipeline owns both hubs** (`MergeHub` in, `BroadcastHub` out). All analysis state lives in the
@@ -165,11 +111,11 @@ other's actors through the markers in `ActorKeys.cs`. Registration stays central
   actors. No consumer slows the hub: bounded drop-oldest buffers.
 - **gRPC is an adapter.** Resolve a marker, `ActorAsk` with a `Njord.Messages` message, map with `ToProto()`.
   `NjordGrpcService` (base `Proto.NjordService.NjordServiceBase`) is the single gRPC service.
-- **Entity-first gRPC.** `ManifestBuilder` builds entity definitions from `FeatureDescriptor.EntityMetadata` x
+- **Entity-first gRPC.** `EntityRegistry` builds entity definitions from `FeatureDescriptor.EntityMetadata` x
   locations at startup. `NjordGrpcService.GetManifest` returns them. `Subscribe` provides a unified stream
   (snapshot-on-connect, `EntityStateUpdate`, availability events).
   Mapping is generic per `OutputKind` (7 value types in `Mapping/`) instead of per feature.
-  `EntityIdLookup` maps `(FeatureResult type, location)` to entity_id. `GrpcConsumer` maintains entity
+  `EntityRegistry` maps `(FeatureResult type, location)` to entity_id. `GrpcConsumer` maintains entity
   state (`EntityStates`/`StaleEntities`) with a `BroadcastHub<Proto.EntityEvent>`.
   Proto-generated types live in `Njord.Grpc.Proto` and are referenced with the `Proto.` prefix.
 - **`Njord.Messages` refs Core and Akka.Streams** (for `ISinkRef`/`ISourceRef`); all inter-actor messages
@@ -178,81 +124,10 @@ other's actors through the markers in `ActorKeys.cs`. Registration stays central
   `ForecastResult`, `WeatherResult`, `ObservationResult` and their feature-specific records); gRPC delivers
   each as an `EntityStateUpdate` (per-OutputKind oneof).
 - **`TimeProvider` everywhere**, never `DateTime.Now`/`UtcNow`.
-- **Zone rules are tests** (`ArchitectureTests`): Forecast/Messages/Persistence reference no other Njord
-  project (Messages only Forecast), no Akka in Messages/Persistence, domain projects independent, all classes sealed.
-
-## Actor topology
-
-```
-SINGLETONS (Cluster Singleton)
-├─ PollManager (non-persistent, BackoffOnFailure, IWithTimers)    [Polling]
-│  └─ one target per location; StartPolling/StopPolling, poll states + health from reports
-├─ OpenMeteoGateway (non-persistent, BackoffOnFailure)             [OpenMeteo]
-│  └─ GatewayBudgetGate -> typed clients: Forecast, Ensemble, AirQuality, Flood, Marine, Seasonal
-├─ ForecastPipeline (non-persistent, BackoffOnFailure)             [Pipeline]
-│  └─ MergeHub<DomainDataReceived> -> FeatureEngine -> IFeatureRule[] -> BroadcastHub<PipelineEvent>
-├─ BudgetTracker (persistent, BackoffOnStop)                       [Budget]
-└─ GrpcConsumer (SourceRef consumer, BackoffOnFailure, entity stream + availability)  [Grpc]
-
-SHARD REGIONS (Sharded Entity)
-└─ PollWorker (persistent, entity = location, "poll-worker", no passivation)  [Polling]
-   └─ per-domain timers -> FetchDomain -> OpenMeteoGateway; persists DomainPolled; reports to PollManager
-```
-
-## Decisions
-
-- **Forecast + Ensemble split.** Primary weather comes from the deterministic Forecast API
-  (`api.open-meteo.com/v1/forecast`, `ForecastClient`, `DomainKind.Forecast`) using best_match
-  (automatic high-resolution model blending, 1-9 km). Ensemble spread and comparison models come
-  from the Ensemble Mean API (`ensemble-api.open-meteo.com/v1/ensemble`, `EnsembleClient`,
-  `DomainKind.Ensemble`). Each API has its own options: `Njord:Forecast` (`ForecastDays`, `PastHours`,
-  optional `Models`, empty = best_match) and `Njord:Ensemble` (`ForecastDays`, `Models`, default
-  `["ecmwf_ifs025_ensemble_mean", "ncep_gefs025_ensemble_mean", "google_weathernext2_ensemble_mean"]`, the ensemble-mean models for comparison; spread variables: temperature, precipitation, wind speed/direction/gusts, 100 m wind, pressure, surface pressure, cloud cover, CAPE, snowfall, rain, dew point, humidity, wet bulb). The requested variables
-  follow the enabled features: the `Requirements` of all enabled features are OR-ed into
-  `DomainRequirements` (with base params; consumers take `IOptions<DomainRequirements>`) and mapped to
-  API names by `ParamMappings.ToApiNames()`; the clients only build the URL. `FeatureEngine` skips a
-  rule whose required fields are missing from the stream (`LocationForecast.HasFields`). `BudgetGuard`
-  uses the same resolved requirements and `DomainCallConfig` (built by the Host from the per-domain Options): every required
-  domain costs `ceil(variables / 10) * (days / 14.0)` (fractional days, `CallWeight.Of`); Forecast times
-  `max(1, modelCount)`, Ensemble times `modelCount` (spread-only: no model multiplier), Flood ensemble adds 4,
-  Seasonal is 30 requests/month at `max(formula, 1.3)`.
-- **Per-domain forecast days.** `Njord:Forecast` (4, max 16), `Njord:Ensemble` (4, max 35), `Njord:AirQuality` (5,
-  max 7), `Njord:Marine` (8, max 16), `Njord:Flood` (92, max 210).
-- **Feature-driven configuration.** One toggle per feature in `Njord:Features:<Name>` (89 features; categories in
-  `docs/data/features.json` are UI metadata; env `Njord__Features__<Name>__Enabled`). 21 are on by default: the 15
-  weather alerts (`Frost`, `Heat`, `Storm`, `HeavyRain`, `Uv`, `Fog`, `Snow`, `PressureDrop`, `Thunderstorm`,
-  `Ice`, `WindChill`, `Visibility`, `TropicalNight`, `Humidity`, `RainProbability`), `Commute`, `Pollen`,
-  `Pm25`, `ForecastModelComparison`, `EnsembleModelComparison`, `Weather`; everything else is off. The entity set follows locations x enabled features.
-- **Per-domain discovery.** Every domain of a location learns its own cycle and polls independently.
-- **Domains:** `Forecast`, `Ensemble`, `AirQuality`, `Flood`, `Marine`, `Seasonal` (`DomainKind`); the gateway fetches all of them.
-- **Explicit coordinates.** A location is `Name`, `Latitude` and `Longitude`, all required (`NjordOptionsValidator`).
-- **Free tier assumed** (non-commercial): budget defaults to 300k/month, 600/min, optional
-  `Polling:BudgetOverride`. Startup validates projected usage (`BudgetGuard`: locations x required
-  domains x poll cycles x call weight) against 80 % of the monthly budget.
-- **Any change to polling needs a budget estimate** against 300k/month, 10k/day, and politeness toward
-  a free service. Every domain weighs `ceil(variables / 10) * (forecastDays / 14.0)` calls (Ensemble times `modelCount`, spread-only: 1 model).
-- **Seasonal is a normal domain** (`DomainKind.Seasonal`, `SeasonalPoint`, `TimeResolution.Monthly`, weekly: `TimeResolution.Weekly`): the gateway fetches
-  `seasonal-api.open-meteo.com` for `SeasonalOutlook`, the PollWorker learns its roughly daily cycle, `BudgetGuard`
-  counts it as 30 calls/month/location instead of once per poll cycle. The API delivers ensemble-mean
-  `temperature_2m_anomaly` (K) and `precipitation_anomaly` (mm; `SeasonalOutlook` converts to % of the normal
-  month with `precipitation_mean`); confidence follows the lead time. `Njord:Seasonal:ForecastMonths` (3) limits the months kept.
-  `Njord:Seasonal:Model` is optional (default empty = the API default, no `&models=` sent). The live monthly endpoint only accepts
-  the three variables `temperature_2m_anomaly`, `precipitation_anomaly` and `precipitation_mean` (absolute monthly variables return HTTP 400). Weekly probabilistic data (`TimeResolution.Weekly`,
-  `SeasonalWeeklyPoint`: EFI, Shift of Tails, anomaly probabilities) comes from a separate `&weekly=` request
-  (`SeasonalClient.FetchWeeklyAsync`, requirements in `DomainRequirements.SeasonalWeekly`); no feature consumes it yet.
-- **Base parameters.** `DomainRequirements.WithBaseParams` always requests `weather_code` for a required Forecast domain; `BudgetGuard` and the Config Builder count it.
-- **Failure backoff.** A failed fetch retries after 60 s, doubling per consecutive failure up to the poll interval (`FailureBackoff`); rate limit and budget rejections wait at least 5 min. The count is persisted in `DomainPolled.ConsecutiveFailures` and reset by a successful fetch.
-- Poll interval 60 min and discovery interval 20 min are config values.
-- Wire text for closed sets comes from explicit mappings, never `ToString()`.
-- Feels-like is `apparent_temperature` from the API, no own computation.
-- Thresholds live in the feature's own config (`Njord:Features:<Name>`, e.g. three-step severity arrays), validated by its `<Name>ConfigValidator`.
-- Options are read at startup (`IOptions<T>`); no hot reload, no runtime config writer.
-- **Entity-first gRPC API.** `protos/njord/njord.proto` (package `njord`, `csharp_namespace = "Njord.Grpc.Proto"`)
-  defines `NjordService` with `GetManifest` (entity definitions from `FeatureDescriptor.EntityMetadata` x
-  locations), `Subscribe` (unified entity stream with snapshot-on-connect and availability), `GetStatus`,
-  `TriggerPoll`. Seven generic value types per `OutputKind` (`WeatherValue`, `AlertValue`, `ScoreValue`,
-  `ConditionValue`, `TrendValue`, `ForecastValue`, `ObservationValue`) replace per-feature oneof cases.
-  Adding a new feature requires no proto or ha-njord changes.
+- **Zone rules are tests** (`ArchitectureTests`): Persistence references no other Njord
+  project, Core references neither Messages nor feature libraries, Messages reference no feature library, no
+  Akka in Persistence and only Akka.Streams in Messages, feature libraries reference no other feature library and
+  no adapter (Grpc), Grpc references no feature library, all classes sealed.
 
 ## Build & test
 
@@ -298,147 +173,20 @@ Full-stack verification is the `e2e-test` skill (`.claude/skills/e2e-test/SKILL.
 - Central package management: versions only in `src/Directory.Packages.props`; use `dotnet add package`.
 - While 0.x, breaking changes are fine (`refactor!:`), including persistence records.
 
-### C# (Njord-specific extensions)
+## Area guides
 
-Base rules: see Anvil C# Conventions. Additional Njord rules:
+Area-specific rules and architecture live in `.claude/rules/`. Claude Code loads a file
+automatically when it reads or edits a matching path; every other agent reads the matching
+file before working in that area.
 
-- Enum-to-wire and enum-to-enum mapping: extension method with exhaustive `switch`, names
-  `ToProto()`, `ToDomain()`, `ToApiVariable()`. Hand-written wire mappings get one Theory per
-  direction (`<Name>MappingTests`).
-  API variable string names use `[JsonStringEnumMemberName]` on per-domain API enums in `Njord.OpenMeteo`
-  with a cached `FrozenDictionary` lookup (`ApiVariableNames`), outside the switch convention.
-- Every static class with `this` methods ends in `Extensions` and lives in a file of the same name; state
-  extensions live next to, not inside, the state record.
-- Mappings are extension methods in static classes named `<Domain><Target>MappingExtensions` (file name = class
-  name): no state, never in actors; names `ToProto`, `ToDomain`, `ToMessage`, never `Map*`.
-  Protobuf timestamps via `ToTimestamp()`.
-- No em dashes in code, docs or commit messages.
-
-### Akka (Njord-specific extensions)
-
-Base rules (actor design, messaging, persistence, state management): see Anvil Akka.NET conventions.
-Njord-specific patterns and overrides below. Rules apply to production code.
-
-- **Terp setup chain.** `XxxSetup : ISetup<T>` (Terp.Hosting), chained via `builder.Setups().Add<T>()`
-  in `Program.cs`; `AkkaSetup : ActorSystemSetup` (Terp.Akka.Hosting) is the single actor system.
-  Each library registers its actors via `services.AddActorRegistration<T>()`
-  (`Terp.Akka.Hosting.IActorRegistration`); `AkkaSetup.BuildSystem` calls
-  `builder.ApplyRegistrations(serviceProvider)` to apply them all.
-- **Actor resolution by marker.** `Context.TryGetActor<IPollManager>(out var m)` - markers in `ActorKeys.cs`.
-- **PipeTo mappers are pure** - log in the result handler, not in the mapper:
-  ```csharp
-  gateway.Ask<FetchDomainResponse>(new FetchDomain(location, domain), timeout).PipeTo(Self,
-      success: reply => new DomainFetchReplied(domain, reply),
-      failure: ex => new DomainFetchReplied(domain, AskFailure(location, domain, timeout, ex)));
-  ```
-- **Naming override.** Beyond Anvil's `*Manager`/`*Worker`/`*Actor`, Njord allows domain-role names
-  for actors that don't fit those categories (`BudgetTracker`, `OpenMeteoGateway`, `ForecastPipeline`).
-  `*State` is reserved for immutable state records.
-- **State is an immutable record** (differs from Anvil's mutable `sealed class` pattern).
-  `<Actor>State.cs` is an immutable record (never nested); `Empty` static; `Apply(event)` returns
-  a new state; `ProcessCommand` returns `(State, Event)` for persistent actors. Logic lives in
-  state extensions, not inside the record.
-- **Messages extension.** `VerbNounRejected` where the domain has it, in addition to
-  `Completed`/`Failed`. `Failed` always carries `Exception Cause`.
-- **Sharding.** One `ShardMessageExtractor` in `Njord.Polling` matching `IWith*Id` interfaces, never
-  concrete types. PollWorker opts out of passivation.
-- **Logging.** `private readonly ILoggingAdapter _log = Context.GetLogger();` (inline, readonly, `_log`).
-  `ActorCategoryLogger` writes the class's full type name as category; `akka.loglevel` follows the
-  lowest `Serilog:MinimumLevel`.
-- **Persistence records** in `Njord.Persistence` are positional, `DateTimeOffset`/`TimeSpan` (never ticks),
-  past-tense events (`DomainPolled`), `Persisted<Name>State` snapshots, new members nullable or defaulted,
-  closed sets as `Persisted*` enums with explicit values.
-  State <-> record mapping in `<Owner>PersistenceMappingExtensions`, state -> contract in
-  `<Owner>MessageMappingExtensions`. Every enum starts with `Unknown = 0` (`[Flags]` enums with `None = 0`); persistence enums also have explicit `int` values that are never changed, reordered or reused, pinned in `WireFormatTests` (the Akka.NET Newtonsoft serializer stores `$type` names and numbers, and omits default values, so an absent enum property reads as `Unknown`). A stored `Unknown` is rejected by the `ToDomain` switches, never mapped to a real member. `PollingStarted.DomainIntervals` is a list of `PersistedDomainInterval(Domain, Interval)` entries, not a dictionary. The stored format changed in the release that introduced `Unknown = 0` in the persistence enums: journals and snapshots written by earlier versions cannot be read (recovery throws on the stored `Unknown`), so the data directory must be reset when upgrading. After `SaveSnapshotSuccess`: `DeleteMessages(seqNr)` +
-  `DeleteSnapshots(seqNr - 1)`.
-- **Health checks ask the actors** (`PipelineHealthCheck` -> `PollManager`, `BudgetHealthCheck` ->
-  `BudgetTracker`) with a 3 s timeout, degrade when the actor is missing or silent, and keep the
-  rule in an `internal static Evaluate(...)`. The host adds `data-directory` (Sqlite only).
-  `/healthz`: 200 Healthy/Degraded, 503 Unhealthy; `/alive` is unconditional.
-
-### Tests (Njord-specific extensions)
-
-Base assertion and test philosophy rules: see Anvil Testing conventions. Njord-specific patterns:
-
-- Layout mirrors production 1:1: `Foo.cs` -> `FooTests.cs`, `FooState.cs` -> `FooStateTests.cs`.
-  Topic splits (`FooRetryTests`) only when one file gets large. Names are `Snake_case_sentences`.
-- Actor tests derive from `Akka.Hosting.TestKit.TestKit`. Collaborators are `CreateTestProbe()` probes
-  registered in `ActorRegistry.For(Sys).Register<IMarker>(probe)` (register every marker the actor
-  resolves); many probes go in a `TestProbes` record. Create the actor with
-  `Sys.ActorOf(Props.Create(() => new X(...)))`; never `resolver.Props<T>()`, never an `ActorSystem` by hand.
-  Never reuse an actor name after `GracefulStop`.
-- State records are tested as plain xUnit `<Name>StateTests` (3-5 facts: Apply, ProcessCommand,
-  snapshot round trip); actors test message routing and lifecycle only.
-- Retry-backoff tests pass a short `BackoffPolicy`.
-- `FakeTimeProvider` or a fixed timestamp, never `DateTime.UtcNow`.
-- NSubstitute only for plain interfaces (never actors, use probes): `Received(1)` with `Arg.Is`.
-- No `!.` except `JsonNode` indexers. Pass `TestContext.Current.CancellationToken` (xUnit1051 is an error).
-- No data-only, constructor, property or DI-wiring tests.
-- `Njord.IntegrationTests` use a fixture with probes. `Njord.Tests.Shared` stays small
-  (options monitor, builders, fakes). Verify snapshots only for persistence records.
-- After any change run ALL test projects (snapshot tests catch breaks elsewhere).
-
-### Metrics
-
-Base metrics pattern (one meter per domain, naming, tags): see Anvil Observability conventions.
-
-- Meters: `Njord.OpenMeteo`, `Njord.Budget`, `Njord.Polling`, `Njord.Pipeline` - each in an
-  `internal static class Telemetry` with `MeterName` and `internal static readonly` instruments;
-  `TelemetrySetup` registers them via `.AddMeter()`, so a new meter is added there.
-- Names `njord_<area>_<name>` in snake_case. Exported via OpenTelemetry Prometheus exporter.
-
-## Options
-
-One `sealed` class per concern implementing `IConfigSection` (`static abstract SectionName`), registered with
-`AddNjordOptions<T>()` (`BindConfiguration(T.SectionName).ValidateOnStart()`) or `AddNjordOptions<T, TValidator>()`
-when it has cross-field rules (`IValidateOptions<T>`). Options live with their owner (Polling/Health
-in `Njord.Core`, Forecast/Ensemble/Flood/AirQuality/Marine/Seasonal/Solar in `Njord.OpenMeteo`, `GrpcOptions` in `Njord.Grpc`, `PollingOptionsValidator`
-and `BudgetGuard` in `Njord.Polling`, `PersistenceOptions` in `Njord.Core`, feature options in each `<Name>Config`).
-Defaults are property initializers. Naming: `private const string SectionName` + explicit interface implementation.
-
-**Array defaults**: .NET's config binder appends to existing arrays instead of replacing (dotnet/runtime#36569).
-Classes with array properties implement `IHasArrayDefaults`: initialize to `[]`, expose defaults as a `static`
-property, fill in `ApplyDefaults()`. `AddNjordOptions` auto-registers `PostConfigure` when it detects the
-interface. Manual `PostConfigure` is reserved for derived values (`PollingOptions.Budget`), never for defaults.
-
-**Feature registration**: `AddFeature<TRule, TConfig>()` or `AddFeature<TRule, TConfig, TValidator>()` in
-`AddFeatures` - one line per feature (registers options + IFeatureRule singleton).
-
-| Section | Class | Content |
-|---------|-------|---------|
-| `Njord` | `NjordOptions` | `Locations` (`Name`, `Latitude`, `Longitude`, all required) |
-| `Njord:Forecast` | `ForecastOptions` | `ForecastDays` (4, 1..16), `PastHours` (0, 0..96), `Models` (empty = best_match) |
-| `Njord:Ensemble` | `EnsembleOptions` | `ForecastDays` (4, 1..35), `Models` (`["ecmwf_ifs025_ensemble_mean", "ncep_gefs025_ensemble_mean", "google_weathernext2_ensemble_mean"]`, required, non-empty, no duplicates) |
-| `Njord:AirQuality` | `AirQualityOptions` | `ForecastDays` (5, 1..7), `Region` (`Global`, enum) |
-| `Njord:Marine` | `MarineOptions` | `ForecastDays` (8, 1..16) |
-| `Njord:Seasonal` | `SeasonalOptions` | `ForecastMonths` (3, 1..7), `Model` (empty = API default) |
-| `Njord:Solar` | `SolarOptions` | `Tilt` (30, 0..90), `Azimuth` (180, 0..360); used by Forecast/Ensemble clients for GTI |
-| `Njord:Flood` | `FloodOptions` | `ForecastDays` (92, 1..210), `IncludeEnsemble` (false) |
-| `Njord:Features:<Name>` | `<Name>Config` | `Enabled` (default from the descriptor) plus the feature's options |
-| `Njord:Polling` | `PollingOptions` | `PollInterval` (60 min, global floor), `Domains` (per-domain interval overrides), `BudgetOverride`, `Budget` (derived, default `OpenMeteoFreeTier`) |
-| `Njord:Grpc` | `GrpcOptions` | `KeepAliveInterval` (30 s, positive and below the 90 s stream idle timeout); keep-alive for idle entity streams |
-| `Njord:Persistence` | `PersistenceOptions` | `ConnectionString` (set = PostgreSQL, absent = SQLite), `DataPath` |
-| `Njord:Health` | `HealthOptions` | poll overdue/stalled factors, budget degraded % |
-
-### Config patterns
-
-**Domain options** live in the lowest project that reaches all consumers: `Njord.Core` when multiple
-feature libraries need them, `Njord.OpenMeteo` when only OpenMeteo clients use them, the Host when
-only the host needs them. Each has its own `<Type>Validator : IValidateOptions<T>`.
-
-**Feature configs** (`<Name>Config : IConfigSection`) follow tiers:
-- **Tier 1 (Enabled-only)**: just `Enabled`, no validator, no `IHasArrayDefaults`.
-- **Tier 2 (Scalar thresholds)**: `Enabled` + scalar properties, validator when invariants exist.
-- **Tier 3 (Array thresholds)**: `Enabled` + `Thresholds[]` + `IHasArrayDefaults` + validator
-  (ascending order, correct length). Every array-threshold alert has a validator.
-- **Tier 4 (Multi-parameter)**: `Enabled` + multiple properties + validator.
-
-Alerts that scan a forecast window expose `WindowHours` (default 24) so the operator can
-narrow the lookahead. Validators check `WindowHours >= 1`.
-
-The Config Builder (`docs/.vitepress/theme/builder`: `types.ts`, `budget.ts`, `serializer.ts`,
-`ConfigBuilder.vue`, data in `docs/data/features.json` (hand-maintained, incl. per-feature options)) mirrors the toggles, their required domains, per-feature marginal cost and the
-`BudgetGuard` formula; change them together with the options and `docker-compose.example.yml`.
+| Working on | Read |
+|------------|------|
+| Project tree, what lives in which project | `solution-layout.md` |
+| Actor topology, singletons, shard regions | `backend-architecture.md` |
+| Any C# under `src/` (C# and Akka overrides, persistence records, health checks, metrics) | `backend-conventions.md` |
+| Forecast/Ensemble/Seasonal domains, polling, budget, feature toggles, gRPC contract decisions | `domains-and-polling.md` |
+| Options, config sections, feature configs, Config Builder | `options-and-config.md` |
+| Tests | `testing.md` |
 
 ## References
 
