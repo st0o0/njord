@@ -24,6 +24,11 @@ Classes with array properties implement `IHasArrayDefaults`: initialize to `[]`,
 property, fill in `ApplyDefaults()`. `AddNjordOptions` auto-registers `PostConfigure` when it detects the
 interface. Manual `PostConfigure` is reserved for derived values (`PollingOptions.Budget`), never for defaults.
 
+**Derived options** have no config section and do not implement `IConfigSection`: they are registered with plain
+`AddOptions<T>()` and filled from other options. `ActiveModels` (`PostConfigure` from Forecast/Ensemble options) and
+`DomainCallConfig` (`ConfigureDomainCallConfig`) in `DomainSetup`, `DomainRequirements` (`DomainRequirementsFactory`,
+an `IOptionsFactory<T>`) in `AddFeatures`. Do not move them to `AddNjordOptions`: it would bind them to a section.
+
 **Feature registration**: `AddFeature<TRule, TConfig>()` or `AddFeature<TRule, TConfig, TValidator>()` in
 `AddFeatures` - one line per feature (registers options + IFeatureRule singleton).
 
