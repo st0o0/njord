@@ -24,12 +24,12 @@ The skill SHALL reuse the existing E2E test's stack setup flow (S0: compose up, 
 
 ### Requirement: JSONL evaluation
 
-The skill SHALL read `soak-results.jsonl` and evaluate each of the 19 pass/fail criteria defined in the test plan. The evaluation SHALL produce a structured report with: overall result (PASS/WARN/FAIL), per-check results with evidence, and a summary of the restart recovery.
+The skill SHALL read `soak-results.jsonl` and evaluate each of the 20 pass/fail criteria defined in the test plan. The evaluation SHALL produce a structured report with: overall result (PASS/WARN/FAIL), per-check results with evidence, and a summary of the restart recovery.
 
 #### Scenario: Clean run evaluation
 
 - **WHEN** the agent evaluates a JSONL file where all checks pass
-- **THEN** the report shows overall PASS with 19/19 checks passed and a recovery summary
+- **THEN** the report shows overall PASS with 20/20 checks passed and a recovery summary
 
 #### Scenario: Failed check evaluation
 

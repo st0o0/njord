@@ -140,7 +140,7 @@ Each line in `soak-results.jsonl` is a JSON object:
 
 ## Pass/Fail Evaluation Matrix
 
-19 checks across 6 categories. Ticks within the restart tolerance window
+20 checks across 6 categories. Ticks within the restart tolerance window
 (`in_restart_window: true`) are excluded from checks marked "excl. restart".
 
 Checks marked **[profile-aware]** behave differently for `default` vs `realcycle`.

@@ -50,7 +50,7 @@ Details: `/akka/actor-design/`, `/akka/state-management/`, `/akka/messaging/`, `
 
 ### API
 
-- Options: `AddOptions<T>().Bind(section).ValidateOnStart()` with a dedicated `IValidateOptions<T>` class, not an inline `.Validate(...)` lambda; never register `new MyOptions(...)` as a singleton.
+- Options: register with `AddNjordOptions<T>()` / `AddNjordOptions<T, TValidator>()` (they bind `T.SectionName` and call `ValidateOnStart()`) with a dedicated `IValidateOptions<T>` class, not an inline `.Validate(...)` lambda; never register `new MyOptions(...)` as a singleton.
 
 Details: `/api/minimal-api/`, `/api/models-and-mapping/`, `/config/options-pattern/`, `/config/dependency-injection/`.
 

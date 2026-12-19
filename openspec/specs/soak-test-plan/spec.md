@@ -24,7 +24,7 @@ A Docker Compose override file (`e2e/docker-compose.soak.yml`) SHALL set `Njord_
 
 ### Requirement: Evaluation criteria
 
-The test plan SHALL define 19 pass/fail checks across 6 categories with severity levels (FAIL or WARN). Checks that are sensitive to restart downtime SHALL be excluded during the 2-minute restart tolerance window.
+The test plan SHALL define 20 pass/fail checks across 6 categories with severity levels (FAIL or WARN). Checks that are sensitive to restart downtime SHALL be excluded during the 2-minute restart tolerance window.
 
 #### Scenario: Evaluation categories
 

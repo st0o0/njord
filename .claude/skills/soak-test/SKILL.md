@@ -98,7 +98,7 @@ tail -f e2e/soak/soak-events.log
 
 ## Phase 3: Evaluation
 
-Read `e2e/soak/soak-results.jsonl` and apply all 19 pass/fail checks.
+Read `e2e/soak/soak-results.jsonl` and apply all 20 pass/fail checks.
 
 ### Evaluation Procedure
 
@@ -264,7 +264,7 @@ Generate a structured report:
 - [PASS] R5: Fresh data within 3 min
 
 ### Summary
-- 19/19 checks passed (10 FAIL-severity, 9 WARN-severity)
+- 20/20 checks passed (10 FAIL-severity, 10 WARN-severity)
 - Container restart: 24s recovery, state fully preserved
 - Budget accuracy: 172 actual vs 176 expected (2.3% delta)
 ```
