@@ -187,7 +187,7 @@ importers:
     dependencies:
       '@fontsource-variable/inter':
         specifier: ^6.0.0
-        version: 6.0.0
+        version: 6.0.1
     devDependencies:
       '@leberkas-org/vitepress-likec4':
         specifier: ^1.0.0
@@ -479,8 +479,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/inter@6.0.0':
-    resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
+  '@fontsource-variable/inter@6.0.1':
+    resolution: {integrity: sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==}
 
   '@hpcc-js/wasm-graphviz@1.30.0':
     resolution: {integrity: sha512-T20IKosOZuex2qV049fQokVJy2MWv8w9Md5V/4mRKCXDf49fBCR50VD1yBlPYHaQlHPsFGRdqXN//r59vZliWQ==}
@@ -1850,7 +1850,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/inter@6.0.0': {}
+  '@fontsource-variable/inter@6.0.1': {}
 
   '@hpcc-js/wasm-graphviz@1.30.0': {}
 
