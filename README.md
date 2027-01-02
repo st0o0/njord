@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/st0o0/njord?sort=semver&style=flat-square)](https://github.com/st0o0/njord/releases)
 [![GHCR](https://img.shields.io/badge/ghcr.io-st0o0%2Fnjord-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/st0o0/njord/pkgs/container/njord)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-green.svg?style=flat-square)](LICENSE)
 
 Multi-domain weather intelligence for Home Assistant. A .NET container built on [Akka.NET](https://getakka.net/) + Akka.Streams that polls the [Open-Meteo APIs](https://open-meteo.com/en/docs) across six data domains, evaluates 89 feature rules on the data, and serves results to Home Assistant over gRPC. The **[Home Assistant custom integration](https://github.com/st0o0/ha-njord)** connects via gRPC streaming for real-time entity updates.
 
@@ -78,4 +78,4 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/); rel
 
 ## License
 
-[MIT](LICENSE). Weather data from [Open-Meteo](https://open-meteo.com/) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). njord enriches and transforms the raw forecast data. Open-Meteo aggregates data from national weather services (DWD, ECMWF, NOAA, and [others](https://open-meteo.com/en/licence)) under their respective licences.
+Copyright (c) 2026 st0o0. Licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`). Weather data from [Open-Meteo](https://open-meteo.com/) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). njord enriches and transforms the raw forecast data. Open-Meteo aggregates data from national weather services (DWD, ECMWF, NOAA, and [others](https://open-meteo.com/en/licence)) under their respective licences.
